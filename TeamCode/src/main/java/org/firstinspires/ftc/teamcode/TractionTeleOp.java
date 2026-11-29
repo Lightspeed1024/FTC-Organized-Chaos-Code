@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.utilities.RobotMath;
 
 @TeleOp
-public class BasicTeleOp extends LinearOpMode {
+public class TractionTeleOp extends LinearOpMode {
     private final ElapsedTime loopTimer = new ElapsedTime();
 
     TractionDrivetrain drivetrain = new TractionDrivetrain();
