@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.mechanisms.BasicDrivetrain;
-import org.firstinspires.ftc.teamcode.mechanisms.BasicIntake;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.utilities.RobotMath;
 
 @TeleOp
@@ -14,7 +14,7 @@ public class BasicTeleOp extends LinearOpMode {
     private final ElapsedTime loopTimer = new ElapsedTime();
 
     BasicDrivetrain drivetrain = new BasicDrivetrain();
-    BasicIntake intake = new BasicIntake();
+    Intake intake = new Intake();
     public final double DEAD_ZONE = 0.06;
     private static final double NORMAL_SPEED = 0.75;
     private static final double FAST_SPEED = 1.00;
