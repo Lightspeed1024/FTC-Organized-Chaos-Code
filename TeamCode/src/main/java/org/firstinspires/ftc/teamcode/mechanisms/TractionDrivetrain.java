@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-public class BasicDrivetrain extends Drivetrain{
+public class TractionDrivetrain extends Drivetrain{
     private DcMotor leftMotor;
     private DcMotor rightMotor;
     public enum Motor {LEFT_MOTOR, RIGHT_MOTOR}

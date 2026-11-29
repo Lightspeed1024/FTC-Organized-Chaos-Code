@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.mechanisms.BasicDrivetrain;
+import org.firstinspires.ftc.teamcode.mechanisms.TractionDrivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.utilities.RobotMath;
 
@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.utilities.RobotMath;
 public class BasicTeleOp extends LinearOpMode {
     private final ElapsedTime loopTimer = new ElapsedTime();
 
-    BasicDrivetrain drivetrain = new BasicDrivetrain();
+    TractionDrivetrain drivetrain = new TractionDrivetrain();
     Intake intake = new Intake();
     public final double DEAD_ZONE = 0.06;
     private static final double NORMAL_SPEED = 0.75;
@@ -26,8 +26,8 @@ public class BasicTeleOp extends LinearOpMode {
     private double speedLimit;
     private double turnLimit;
 
-    private final BasicDrivetrain.Motor leftMotor = BasicDrivetrain.Motor.LEFT_MOTOR;
-    private final BasicDrivetrain.Motor rightMotor = BasicDrivetrain.Motor.RIGHT_MOTOR;
+    private final TractionDrivetrain.Motor leftMotor = TractionDrivetrain.Motor.LEFT_MOTOR;
+    private final TractionDrivetrain.Motor rightMotor = TractionDrivetrain.Motor.RIGHT_MOTOR;
 
     @Override
     public void runOpMode() throws InterruptedException {
