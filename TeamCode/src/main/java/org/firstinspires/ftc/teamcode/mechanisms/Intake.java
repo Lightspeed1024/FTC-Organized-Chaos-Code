@@ -25,7 +25,7 @@ public class Intake {
      * @param speed The speed at which to spin.
      */
     public void spinIntake(double speed) {
-        intake.setPower(-speed);
+        intake.setPower(speed);
     }
 
     public double getSpeed() {
