@@ -30,16 +30,18 @@ public class OdometryMovementTest extends LinearOpMode {
         }
 
         // Go forward 12 inches, then return to the starting point.
-        if (!moveTo(12.0, 0.0, 0.0)) return;
-        if (!moveTo(0.0, 0.0, 0.0)) return;
+        //if (!moveTo(12.0, 0.0, 0.0)) return;
+        //if (!moveTo(0.0, 0.0, 0.0)) return;
 
         // Strafe right 12 inches, then return sideways to the start.
-        if (!moveTo(0.0, 12.0, 0.0)) return;
-        if (!moveTo(0.0, 0.0, 0.0)) return;
+        //if (!moveTo(0.0, 12.0, 0.0)) return;
+        //if (!moveTo(0.0, 0.0, 0.0)) return;
 
         // Turn clockwise 90 degrees, then turn back to the starting heading.
-        if (!moveTo(0.0, 0.0, 90.0)) return;
-        if (!moveTo(0.0, 0.0, 0.0)) return;
+        //if (!moveTo(0.0, 0.0, 90.0)) return;
+        //if (!moveTo(0.0, 0.0, 0.0)) return;
+
+        if (!moveTo(0.0, 0.0, 360.0)) return;
 
         drivetrain.stop();
         telemetry.addLine("Test complete");
