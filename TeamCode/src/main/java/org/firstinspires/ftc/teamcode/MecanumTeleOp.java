@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.mechanisms.BasicIntake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
-import org.firstinspires.ftc.teamcode.mechanisms.Odometry;
+import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 import org.firstinspires.ftc.teamcode.utilities.RobotMath;
 
 @TeleOp(name = "Mecanum TeleOp with Odometry")
@@ -36,13 +36,13 @@ public class MecanumTeleOp extends LinearOpMode {
             MecanumDrivetrain.Motor.BACK_RIGHT_MOTOR;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
-    private final Odometry odometry = new Odometry();
+    private final Pinpoint pinpoint = new Pinpoint();
     private final BasicIntake intake = new BasicIntake();
 
     @Override
     public void runOpMode() throws InterruptedException {
         drivetrain.init(this, hardwareMap, SLOW_DOWN_RATE, SPEED_UP_RATE);
-        odometry.init(hardwareMap);
+        pinpoint.init(hardwareMap);
         intake.init(hardwareMap);
 
         telemetry.addLine("Robot is ready");
@@ -104,12 +104,12 @@ public class MecanumTeleOp extends LinearOpMode {
                         TURN_SPEED, MOVING_TURN_SPEED, movementAmount);
                 turn *= speedLimit * turnLimit;
 
-                odometry.update();
+                pinpoint.update();
                 drivetrain.driveFieldRelative(
                         forward,
                         strafe,
                         turn,
-                        odometry.getHeadingRadians(),
+                        pinpoint.getHeadingRadians(),
                         loopTime,
                         true);
 
@@ -125,11 +125,11 @@ public class MecanumTeleOp extends LinearOpMode {
                 telemetry.addData(
                         "Speed Limit", "%.0f%%", speedLimit * 100.0);
                 telemetry.addData(
-                        "Odo X", "%.1f in", odometry.getXInches());
+                        "Odo X", "%.1f in", pinpoint.getXInches());
                 telemetry.addData(
-                        "Odo Y", "%.1f in", odometry.getYInches());
+                        "Odo Y", "%.1f in", pinpoint.getYInches());
                 telemetry.addData(
-                        "Odo Heading", "%.1f deg", odometry.getHeadingDegrees());
+                        "Odo Heading", "%.1f deg", pinpoint.getHeadingDegrees());
                 telemetry.addData(
                         "Drive Command",
                         "Forward: %.2f  Strafe: %.2f  Turn: %.2f",

@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
-import org.firstinspires.ftc.teamcode.mechanisms.Odometry;
+import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 
 @Autonomous(name = "Odometry Movement Test")
 public class OdometryMovementTest extends LinearOpMode {
@@ -13,12 +13,12 @@ public class OdometryMovementTest extends LinearOpMode {
     private static final double MOVE_TIMEOUT_SECONDS = 5.0;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
-    private final Odometry odometry = new Odometry();
+    private final Pinpoint pinpoint = new Pinpoint();
 
     @Override
     public void runOpMode() throws InterruptedException {
         drivetrain.init(this, hardwareMap, 5.50, 2.75);
-        odometry.init(hardwareMap);
+        pinpoint.init(hardwareMap);
 
         telemetry.addLine("Odometry test ready");
         telemetry.addLine("Keep the robot still until you press Start");
@@ -50,7 +50,7 @@ public class OdometryMovementTest extends LinearOpMode {
 
     private boolean moveTo(double forwardInches, double rightInches, double headingDegrees) {
         boolean reached = drivetrain.driveToPosition(
-                odometry,
+                pinpoint,
                 forwardInches,
                 rightInches,
                 headingDegrees,

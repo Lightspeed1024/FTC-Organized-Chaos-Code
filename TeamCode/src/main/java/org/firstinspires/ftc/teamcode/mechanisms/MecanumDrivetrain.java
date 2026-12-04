@@ -305,7 +305,7 @@ public class MecanumDrivetrain extends Drivetrain{
      * @return true if the robot reached the target before the timeout.
      */
     public boolean driveToPosition(
-            Odometry odometry,
+            Pinpoint pinpoint,
             double targetForwardInches,
             double targetRightInches,
             double targetHeadingDegrees,
@@ -335,14 +335,14 @@ public class MecanumDrivetrain extends Drivetrain{
 
         try {
             while (opMode.opModeIsActive() && runtime.seconds() < timeoutSeconds) {
-                odometry.update();
+                pinpoint.update();
 
-                double xError = targetForwardInches - odometry.getXInches();
+                double xError = targetForwardInches - pinpoint.getXInches();
                 // Pinpoint Y is positive to the robot's left; this method uses right-positive.
-                double rightError = targetRightInches + odometry.getYInches();
+                double rightError = targetRightInches + pinpoint.getYInches();
                 double distanceError = Math.hypot(xError, rightError);
 
-                double headingError = targetHeadingDegrees - odometry.getHeadingDegrees();
+                double headingError = targetHeadingDegrees - pinpoint.getHeadingDegrees();
                 while (headingError > 180.0) headingError -= 360.0;
                 while (headingError < -180.0) headingError += 360.0;
 
@@ -378,7 +378,7 @@ public class MecanumDrivetrain extends Drivetrain{
                         fieldForward,
                         fieldRight,
                         turnPower,
-                        odometry.getHeadingRadians(),
+                        pinpoint.getHeadingRadians(),
                         0.02,
                         true);
 
@@ -390,8 +390,8 @@ public class MecanumDrivetrain extends Drivetrain{
                 telemetry.addData(
                         "Current Fwd / Right",
                         "%.1f / %.1f in",
-                        odometry.getXInches(),
-                        -odometry.getYInches());
+                        pinpoint.getXInches(),
+                        -pinpoint.getYInches());
                 telemetry.addData(
                         "Position Error", "%.1f in", distanceError);
                 telemetry.addData(

@@ -7,7 +7,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 /** Reads the robot's position and heading from the goBILDA Pinpoint. */
-public class Odometry {
+public class Pinpoint {
     private static final String PINPOINT_NAME = "pinpoint";
 
     // Measured from robot center: X pod is left; Y pod is behind.

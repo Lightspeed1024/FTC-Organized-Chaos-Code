@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
-import org.firstinspires.ftc.teamcode.mechanisms.Odometry;
+import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 
 @Autonomous(name = "Shooting Position Autonomous (Odometry)")
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
@@ -15,12 +15,12 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double MOVE_TIMEOUT_SECONDS = 10.0;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
-    private final Odometry odometry = new Odometry();
+    private final Pinpoint pinpoint = new Pinpoint();
 
     @Override
     public void runOpMode() throws InterruptedException {
         drivetrain.init(this, hardwareMap, 5.50, 2.75);
-        odometry.init(hardwareMap);
+        pinpoint.init(hardwareMap);
 
         telemetry.addLine("Odometry autonomous ready");
         telemetry.addLine("Keep the robot still until you press Start");
@@ -64,7 +64,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             double rightInches,
             double headingDegrees) {
 
-        boolean reachedTarget = drivetrain.driveToPosition(odometry, forwardInches, rightInches, headingDegrees, DRIVE_POWER, TURN_POWER, MOVE_TIMEOUT_SECONDS);
+        boolean reachedTarget = drivetrain.driveToPosition(pinpoint, forwardInches, rightInches, headingDegrees, DRIVE_POWER, TURN_POWER, MOVE_TIMEOUT_SECONDS);
 
         if (!reachedTarget) {
             telemetry.addLine("Move timed out or was stopped");
