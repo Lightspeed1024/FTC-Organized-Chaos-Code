@@ -26,8 +26,8 @@ public class Pinpoint {
                 Y_POD_OFFSET_MM,
                 DistanceUnit.MM);
         pinpoint.setEncoderDirections(
-                GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD);
+                GoBildaPinpointDriver.EncoderDirection.REVERSED,
+                GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
         // Keep the robot still while Pinpoint resets its position and heading.
         pinpoint.resetPosAndIMU();
