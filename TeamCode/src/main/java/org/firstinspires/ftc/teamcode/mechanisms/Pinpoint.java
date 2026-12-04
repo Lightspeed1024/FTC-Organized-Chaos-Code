@@ -53,4 +53,12 @@ public class Pinpoint {
     public double getHeadingRadians() {
         return pinpoint.getHeading(AngleUnit.RADIANS);
     }
+
+    public void resetPosAndIMU() {
+        pinpoint.resetPosAndIMU();
+    }
+
+    public void recalibrateIMU() {
+        pinpoint.recalibrateIMU();
+    }
 }
