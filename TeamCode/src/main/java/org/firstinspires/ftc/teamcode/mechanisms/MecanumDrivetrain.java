@@ -15,7 +15,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 public class MecanumDrivetrain extends Drivetrain{
     private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
     private IMU imu;
-
     private Telemetry telemetry;
     private LinearOpMode opMode;
     public enum Motor {FRONT_LEFT_MOTOR, FRONT_RIGHT_MOTOR, BACK_LEFT_MOTOR, BACK_RIGHT_MOTOR}
@@ -90,7 +89,6 @@ public class MecanumDrivetrain extends Drivetrain{
                 RevHubOrientationOnRobot.UsbFacingDirection.LEFT
         );
         imu.initialize(new IMU.Parameters(RevOrientation));
-
     }
 
     /**
@@ -142,10 +140,7 @@ public class MecanumDrivetrain extends Drivetrain{
      * @param strafe The distance in inches to move sideways: positive is right, negative is left.
      * @param turnDegrees The degrees to turn the robot: positive is clockwise, negative is counter-clockwise.
      * @param timeoutSeconds The time in seconds after which to stop movement, even if the action is unfinished.
-     * @deprecated driveInches is going to get PHASED OUT in favor of driving in millimeters for more precision and compatibility with PedroPathing.
-     * Use {@link #driveMillimeters} instead.
      */
-    @Deprecated
     public void driveInches(double speed, double forward, double strafe, double turnDegrees, double timeoutSeconds) {
         if (!opMode.opModeIsActive()) {
             return;
@@ -229,7 +224,7 @@ public class MecanumDrivetrain extends Drivetrain{
             return;
         }
 
-         double drivePower = Range.clip(Math.abs(power), 0.0, 1.0);
+        double drivePower = Range.clip(Math.abs(power), 0.0, 1.0);
 
         if (drivePower == 0.0 || timeoutSeconds <= 0.0) {
             stop();
@@ -293,7 +288,7 @@ public class MecanumDrivetrain extends Drivetrain{
                 telemetry.update();
                 opMode.idle();
             }
-         } finally {
+        } finally {
             stop();
             backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             backRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -418,7 +413,7 @@ public class MecanumDrivetrain extends Drivetrain{
         driveInches(speed, 0.0, 0.0, degrees, timeoutSeconds);
     }
 
-     public boolean isDriving() {
+    public boolean isDriving() {
         return frontLeftMotor.isBusy()
                 || frontRightMotor.isBusy()
                 || backLeftMotor.isBusy()
@@ -476,7 +471,7 @@ public class MecanumDrivetrain extends Drivetrain{
         return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
     }
 
-     public double getCurrentPosition(Motor motor) {
+    public double getCurrentPosition(Motor motor) {
         switch (motor) {
             case FRONT_LEFT_MOTOR: return frontLeftMotor.getCurrentPosition();
             case FRONT_RIGHT_MOTOR: return frontRightMotor.getCurrentPosition();
