@@ -105,13 +105,7 @@ public class MecanumTeleOp extends LinearOpMode {
                 turn *= speedLimit * turnLimit;
 
                 pinpoint.update();
-                drivetrain.driveFieldRelative(
-                        forward,
-                        strafe,
-                        turn,
-                        pinpoint.getHeadingRadians(),
-                        loopTime,
-                        true);
+                drivetrain.drive(forward, strafe, turn, loopTime, true);
 
                 if (gamepad2.right_trigger > 0.05) {
                     intake.spinIntake(gamepad2.right_trigger);
