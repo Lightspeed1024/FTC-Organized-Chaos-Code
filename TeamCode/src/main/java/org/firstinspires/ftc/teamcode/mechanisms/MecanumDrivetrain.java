@@ -140,10 +140,7 @@ public class MecanumDrivetrain extends Drivetrain{
      * @param strafe The distance in inches to move sideways: positive is right, negative is left.
      * @param turnDegrees The degrees to turn the robot: positive is clockwise, negative is counter-clockwise.
      * @param timeoutSeconds The time in seconds after which to stop movement, even if the action is unfinished.
-     * @deprecated driveInches is going to get PHASED OUT in favor of driving in millimeters for more precision and compatibility with PedroPathing.
-     * Use {@link #driveMillimeters} instead.
      */
-    @Deprecated
     public void driveInches(double speed, double forward, double strafe, double turnDegrees, double timeoutSeconds) {
         if (!opMode.opModeIsActive()) {
             return;
@@ -222,90 +219,12 @@ public class MecanumDrivetrain extends Drivetrain{
         }
     }
     
-    public void driveMillimeters(double power, double forward, double strafe, double turnDegrees, double timeoutSeconds) {
-        if (!opMode.opModeIsActive()) {
-            return;
-        }
-
-        double drivePower = Range.clip(Math.abs(power), 0.0, 1.0);
-
-        if (drivePower == 0.0 || timeoutSeconds <= 0.0) {
-            stop();
-            return;
-        }
-
-        int forwardTicks = millimetersToTicks(forward);
-        int strafeTicks = millimetersToTicks(strafe);
-        double turnMillimeters = (turnDegrees / 360.0) * TURN_CIRCUMFERENCE_MILLIMETERS;
-        int turnTicks = millimetersToTicks(turnMillimeters);
-
-        int frontLeftTarget = frontLeftMotor.getCurrentPosition() + forwardTicks + strafeTicks + turnTicks;
-        int frontRightTarget = frontRightMotor.getCurrentPosition() + forwardTicks - strafeTicks - turnTicks;
-        int backLeftTarget = backLeftMotor.getCurrentPosition() + forwardTicks - strafeTicks + turnTicks;
-        int backRightTarget = backRightMotor.getCurrentPosition() + forwardTicks + strafeTicks - turnTicks;
-
-        frontLeftMotor.setTargetPosition(frontLeftTarget);
-        frontRightMotor.setTargetPosition(frontRightTarget);
-        backLeftMotor.setTargetPosition(backLeftTarget);
-        backRightMotor.setTargetPosition(backRightTarget);
-
-        frontLeftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        frontRightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backLeftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        backRightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
-        runtime.reset();
-
-        try {
-            setMotorPowers(drivePower, drivePower, drivePower, drivePower);
-
-            // Wait until all motors finish, time runs out, or the OpMode stops.
-            while (opMode.opModeIsActive()
-                    && runtime.seconds() < timeoutSeconds
-                    && isDriving()) {
-
-                telemetry.addData("Front Powers",
-                        "FL: %.2f    FR: %.2f",
-                        frontLeftPower,
-                        frontRightPower);
-                telemetry.addLine("");
-                telemetry.addData("Back Powers",
-                        " BL: %.2f    BR: %.2f", // DO NOT REMOVE THE SPACE IN FRONT OF BL, AS IT IS INTENDED TO ALIGN NUMBERS.
-                        backLeftPower,
-                        backRightPower);
-                telemetry.addLine("--------------------------------");
-                telemetry.addData("Front Targets",
-                        "FL: %d    FR: %d",
-                        frontLeftTarget,
-                        frontRightTarget);
-                telemetry.addData(
-                        "Back Targets",
-                        " BL: %d    BR: %d", // DO NOT REMOVE THE SPACE IN FRONT OF BL, AS IT IS INTENDED TO ALIGN NUMBERS.
-                        backLeftTarget,
-                        backRightTarget);
-                telemetry.addData(
-                        "Time",
-                        "%.1f / %.1f seconds",
-                        runtime.seconds(),
-                        timeoutSeconds);
-                telemetry.update();
-                opMode.idle();
-            }
-        } finally {
-            stop();
-            backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            backRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        }
-    }
-
     /**
      * Turns using the calibrated encoder distance. Positive degrees turn
      * clockwise; negative degrees turn counterclockwise.
      */
     public void turnDegrees(double speed, double degrees, double timeoutSeconds) {
-        driveMillimeters(speed, 0.0, 0.0, degrees, timeoutSeconds);
+        driveInches(speed, 0.0, 0.0, degrees, timeoutSeconds);
     }
 
     public boolean isDriving() {
