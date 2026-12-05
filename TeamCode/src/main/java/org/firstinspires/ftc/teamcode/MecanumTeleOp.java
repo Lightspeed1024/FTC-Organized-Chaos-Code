@@ -70,9 +70,9 @@ public class MecanumTeleOp extends LinearOpMode {
                 double forward =
                         RobotMath.fixJoystick(-gamepad1.left_stick_y, DEAD_ZONE);
                 double strafe =
-                        RobotMath.fixJoystick(gamepad1.left_stick_x, DEAD_ZONE);
+                        RobotMath.fixJoystick(-gamepad1.left_stick_x, DEAD_ZONE); // Positive strafe in the drive() is left
                 double turn =
-                        RobotMath.fixJoystick(gamepad1.right_stick_x, DEAD_ZONE);
+                        RobotMath.fixJoystick(-gamepad1.right_stick_x, DEAD_ZONE); // Positive turning is counter-clockwise
 
                  // Squaring makes small stick movements easier to control.
                 forward = Math.copySign(forward * forward, forward);

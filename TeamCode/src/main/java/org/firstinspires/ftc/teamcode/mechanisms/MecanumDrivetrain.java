@@ -95,15 +95,15 @@ public class MecanumDrivetrain extends Drivetrain{
 
     /**
      * A robot-relative drive method. The movements are made relative to the robot's POV. This method sets the powers for the motors to move at.
-     * @param forward The power at which to drive forward, typically given by the left stick y-axis on the gamepad.
-     * @param strafe The power to move sideways, typically the x-axis of the left stick.
-     * @param turn The power to rotate, typically the x-axis of the right stick.
+     * @param forward The power at which to drive forward, typically given by the left stick y-axis on the gamepad. Positive values drive FORWARD.
+     * @param strafe The power to move sideways, typically the x-axis of the left stick. Positive values strafe LEFT.
+     * @param turn The power to rotate, typically the x-axis of the right stick. Positive values turn COUNTER-CLOCKWISE.
      */
     public void drive(double forward, double strafe, double turn, double loopTime, boolean smooth) {
-        wantedFrontLeftPower = forward + strafe + turn;
-        wantedBackLeftPower = forward - strafe + turn;
-        wantedFrontRightPower = forward - strafe - turn;
-        wantedBackRightPower = forward + strafe - turn;
+        wantedFrontLeftPower  = forward - strafe - turn;
+        wantedBackLeftPower   = forward + strafe - turn;
+        wantedFrontRightPower = forward + strafe + turn;
+        wantedBackRightPower  = forward - strafe + turn;
 
         double highestPower = 1.0;
 
@@ -304,15 +304,15 @@ public class MecanumDrivetrain extends Drivetrain{
 
     /**
      * Uses Pinpoint feedback to drive to a position measured from the pose
-     * recorded when Odometry was initialized. Positive right is robot-right
-     * from the starting direction. Positive heading turns clockwise.
+     * recorded when Odometry was initialized. Positive strafe is robot-left
+     * from the starting direction. Positive heading turns counter-clockwise.
      *
      * @return true if the robot reached the target before the timeout.
      */
     public boolean driveToPosition(
             Pinpoint pinpoint,
             double targetForwardInches,
-            double targetRightInches,
+            double targetLeftInches,
             double targetHeadingDegrees,
             double maxDrivePower,
             double maxTurnPower,
@@ -343,9 +343,8 @@ public class MecanumDrivetrain extends Drivetrain{
                 pinpoint.update();
 
                 double xError = targetForwardInches - pinpoint.getXInches();
-                // Pinpoint Y is positive to the robot's left; this method uses right-positive.
-                double rightError = targetRightInches + pinpoint.getYInches();
-                double distanceError = Math.hypot(xError, rightError);
+                double leftError = targetLeftInches - pinpoint.getYInches();
+                double distanceError = Math.hypot(xError, leftError);
 
                 double headingError = targetHeadingDegrees - pinpoint.getHeadingDegrees();
                 while (headingError > 180.0) headingError -= 360.0;
@@ -365,7 +364,7 @@ public class MecanumDrivetrain extends Drivetrain{
                             minimumDrivePower,
                             driveLimit);
                     fieldForward = movePower * xError / distanceError;
-                    fieldRight = movePower * rightError / distanceError;
+                    fieldRight = movePower * leftError / distanceError;
                 }
 
                  double turnPower = 0.0;
@@ -388,12 +387,12 @@ public class MecanumDrivetrain extends Drivetrain{
                         true);
 
                 telemetry.addData(
-                        "Target Fwd / Right",
+                        "Target Fwd / Left",
                         "%.1f / %.1f in",
                         targetForwardInches,
-                        targetRightInches);
+                        targetLeftInches);
                 telemetry.addData(
-                        "Current Fwd / Right",
+                        "Current Fwd / Left",
                         "%.1f / %.1f in",
                         pinpoint.getXInches(),
                         -pinpoint.getYInches());
@@ -413,10 +412,10 @@ public class MecanumDrivetrain extends Drivetrain{
 
     /**
      * Turns using the calibrated encoder distance. Positive degrees turn
-     * clockwise; negative degrees turn counterclockwise.
+     * COUNTER-CLOCKWISE.
      */
     public void turnDegrees(double speed, double degrees, double timeoutSeconds) {
-        driveMillimeters(speed, 0.0, 0.0, degrees, timeoutSeconds);
+        driveInches(speed, 0.0, 0.0, degrees, timeoutSeconds);
     }
 
      public boolean isDriving() {
@@ -453,7 +452,7 @@ public class MecanumDrivetrain extends Drivetrain{
 
      /**
      * Drives using the driver's field direction, corrected by the robot heading.
-     * Pinpoint heading is positive clockwise.
+     * Pinpoint heading is positive COUNTER-CLOCKWISE.
      */
     public void driveFieldRelative(
             double fieldForward,
