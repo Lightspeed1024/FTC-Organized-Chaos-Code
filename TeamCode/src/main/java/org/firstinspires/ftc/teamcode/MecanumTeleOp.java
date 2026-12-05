@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.mechanisms.BasicIntake;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 import org.firstinspires.ftc.teamcode.utilities.RobotMath;
@@ -37,7 +37,7 @@ public class MecanumTeleOp extends LinearOpMode {
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
-    private final BasicIntake intake = new BasicIntake();
+    private final Intake intake = new Intake();
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -149,7 +149,6 @@ public class MecanumTeleOp extends LinearOpMode {
                 telemetry.addData(
                         "Intake Speed", intake.getSpeed());
                 telemetry.update();
-
                 idle();
             }
         } finally {
