@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
+import org.firstinspires.ftc.teamcode.mechanisms.ServoGate;
 import org.firstinspires.ftc.teamcode.utilities.RobotMath;
 
 @TeleOp
@@ -31,11 +32,13 @@ public class MecanumTeleOp extends LinearOpMode {
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Intake intake = new Intake();
+    private final ServoGate gate = new ServoGate();
 
     @Override
     public void runOpMode() throws InterruptedException {
         drivetrain.init(this, hardwareMap, SLOW_DOWN_RATE, SPEED_UP_RATE);
         intake.init(hardwareMap);
+        gate.init(hardwareMap);
 
         telemetry.addLine("Robot is ready");
         telemetry.addLine("Left stick: drive and strafe");
@@ -43,6 +46,7 @@ public class MecanumTeleOp extends LinearOpMode {
         telemetry.addLine("Normal speed: 75%");
         telemetry.addLine("Right trigger: boost to 100%");
         telemetry.addLine("Left trigger: 35% slow mode");
+        telemetry.addLine("Gamepad 2 X: open/close gate");
         telemetry.update();
 
         waitForStart();
@@ -101,6 +105,10 @@ public class MecanumTeleOp extends LinearOpMode {
                     intake.spinIntake(0.0);
                 }
 
+                if (gamepad2.xWasPressed()) {
+                    gate.toggle();
+                }
+
                 telemetry.addData("Drive Mode", driveMode);
                 telemetry.addData("Speed Limit", "%.0f%%", speedLimit * 100.0);
                 telemetry.addData("Right Trigger", "%.0f%%", boostAmount * 100.0);
@@ -145,12 +153,15 @@ public class MecanumTeleOp extends LinearOpMode {
                 telemetry.addLine("--------------------------------");
 
                 telemetry.addData("Intake Speed", intake.getSpeed());
+                telemetry.addData("Gate State", gate.isOpen() ? "OPEN" : "CLOSED");
                 telemetry.update();
                 idle();
             }
         } finally {
             intake.spinIntake(0.0);
+            gate.close();
             drivetrain.drive(0.0, 0.0, 0.0, 0.0, false);
         }
     }
 }
+
