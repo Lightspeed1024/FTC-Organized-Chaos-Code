@@ -21,13 +21,16 @@ public class MecanumTeleOp extends LinearOpMode {
     private static final double SLOW_DOWN_RATE = 5.50;
     private static final double TURN_SPEED = 0.80;
     private static final double MOVING_TURN_SPEED = 0.55;
-    private double speedLimit;
-    private double turnLimit;
+    private static final double STRAFE_TEST_POWER = 0.40;
 
-    private final MecanumDrivetrain.Motor frontLeftMotor = MecanumDrivetrain.Motor.FRONT_LEFT_MOTOR;
-    private final MecanumDrivetrain.Motor frontRightMotor = MecanumDrivetrain.Motor.FRONT_RIGHT_MOTOR;
-    private final MecanumDrivetrain.Motor backLeftMotor = MecanumDrivetrain.Motor.BACK_LEFT_MOTOR;
-    private final MecanumDrivetrain.Motor backRightMotor = MecanumDrivetrain.Motor.BACK_RIGHT_MOTOR;
+    private final MecanumDrivetrain.Motor frontLeftMotor =
+            MecanumDrivetrain.Motor.FRONT_LEFT_MOTOR;
+    private final MecanumDrivetrain.Motor frontRightMotor =
+            MecanumDrivetrain.Motor.FRONT_RIGHT_MOTOR;
+    private final MecanumDrivetrain.Motor backLeftMotor =
+            MecanumDrivetrain.Motor.BACK_LEFT_MOTOR;
+    private final MecanumDrivetrain.Motor backRightMotor =
+            MecanumDrivetrain.Motor.BACK_RIGHT_MOTOR;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Intake intake = new Intake();
@@ -40,58 +43,74 @@ public class MecanumTeleOp extends LinearOpMode {
         telemetry.addLine("Robot is ready");
         telemetry.addLine("Left stick: drive and strafe");
         telemetry.addLine("Right stick X: turn");
-        telemetry.addLine("Normal speed: 75%");
-        telemetry.addLine("Right trigger: boost to 100%");
-        telemetry.addLine("Left trigger: 35% slow mode");
+        telemetry.addLine("Right trigger: boost; left trigger: slow mode");
+        telemetry.addLine("Hold left bumper: disable smoothing");
+        telemetry.addLine("D-pad left/right: 40% pure strafe test");
+        telemetry.addLine("Gamepad 2 triggers: intake");
         telemetry.update();
 
         waitForStart();
 
-        if (isStopRequested()) {
-            drivetrain.drive(0.0, 0.0, 0.0, 0.0, false);
-            return;
-        }
-
-        loopTimer.reset();
-
         try {
+            if (isStopRequested()) {
+                return;
+            }
+
+            loopTimer.reset();
+
             while (opModeIsActive()) {
-                // Maximum loopTime is 0.1 seconds to filter out outliers
                 double loopTime = Math.min(loopTimer.seconds(), 0.10);
                 loopTimer.reset();
 
-                // The Y value is negative when the stick goes forward, so flip it.
-                double forward = RobotMath.fixJoystick(-gamepad1.left_stick_y, DEAD_ZONE);
-                double strafe = RobotMath.fixJoystick(gamepad1.left_stick_x, DEAD_ZONE);
-                double turn = RobotMath.fixJoystick(gamepad1.right_stick_x, DEAD_ZONE);
+                double rawStrafe = gamepad1.left_stick_x;
 
-                // Squaring makes small movements easier to control
-                forward = Math.copySign(forward * forward, forward);
-                strafe = Math.copySign(strafe * strafe, strafe);
-                turn = Math.copySign(turn * turn, turn);
+                double forward = shapeJoystick(-gamepad1.left_stick_y);
+                double strafe = shapeJoystick(rawStrafe);
+                double turn = shapeJoystick(gamepad1.right_stick_x);
 
                 double slowAmount = Range.clip(gamepad1.left_trigger, 0.0, 1.0);
                 double boostAmount = Range.clip(gamepad1.right_trigger, 0.0, 1.0);
 
+                double speedLimit;
                 String driveMode;
 
                 if (slowAmount > 0.05) {
-                    speedLimit = RobotMath.interpolate(NORMAL_SPEED, SLOW_SPEED, slowAmount);
+                    speedLimit = RobotMath.interpolate(
+                            NORMAL_SPEED, SLOW_SPEED, slowAmount);
                     driveMode = "SLOW";
-                }
-                else {
-                    speedLimit = RobotMath.interpolate(NORMAL_SPEED, FAST_SPEED, boostAmount);
+                } else {
+                    speedLimit = RobotMath.interpolate(
+                            NORMAL_SPEED, FAST_SPEED, boostAmount);
                     driveMode = boostAmount > 0.05 ? "BOOST" : "NORMAL";
                 }
 
+                // Reduce turning sensitivity as translation increases.
+                double movement = Math.min(1.0, Math.hypot(forward, strafe));
+                double turnLimit = RobotMath.interpolate(
+                        TURN_SPEED, MOVING_TURN_SPEED, movement);
+
                 forward *= speedLimit;
                 strafe *= speedLimit;
+                turn *= speedLimit * turnLimit;
 
-                turnLimit = RobotMath.interpolate(TURN_SPEED, MOVING_TURN_SPEED, Math.abs(forward));
-                turn *= speedLimit;
+                boolean strafeTest = gamepad1.dpad_left || gamepad1.dpad_right;
+                boolean smooth = !gamepad1.left_bumper;
 
-                // Send the stick values to the drivetrain. True turns smoothing on.
-                drivetrain.drive(forward, strafe, turn, loopTime, true);
+                // D-pad bypasses joystick processing and motor smoothing.
+                // Hold one direction to test; both directions command zero.
+                if (strafeTest) {
+                    forward = 0.0;
+                    turn = 0.0;
+                    strafe = (gamepad1.dpad_right ? STRAFE_TEST_POWER : 0.0)
+                            - (gamepad1.dpad_left ? STRAFE_TEST_POWER : 0.0);
+                    // Keep the slow-mode limit effective during the test.
+                    strafe = Range.clip(strafe, -speedLimit, speedLimit);
+                    smooth = false;
+                    driveMode = "STRAFE TEST";
+                }
+
+                // Compatible with the new MecanumDrivetrain.
+                drivetrain.drive(forward, strafe, turn, loopTime, smooth);
 
                 if (gamepad2.right_trigger > 0.05) {
                     intake.spinIntake(gamepad2.right_trigger);
@@ -104,42 +123,36 @@ public class MecanumTeleOp extends LinearOpMode {
                 telemetry.addData("Drive Mode", driveMode);
                 telemetry.addData("Speed Limit", "%.0f%%", speedLimit * 100.0);
                 telemetry.addData("Right Trigger", "%.0f%%", boostAmount * 100.0);
-                telemetry.addData("Left trigger", "%.0f%%", slowAmount * 100.0);
-                telemetry.addData(
-                        "Drive Command",
+                telemetry.addData("Left Trigger", "%.0f%%", slowAmount * 100.0);
+                telemetry.addData("Smoothing", smooth ? "ON" : "OFF");
+                telemetry.addData("Raw Left Stick X", "%.2f", rawStrafe);
+                telemetry.addData("Drive Command",
                         "Forward: %.2f  Strafe: %.2f  Turn: %.2f",
-                        forward,
-                        strafe,
-                        turn);
-                telemetry.addData("Front Powers",
-                        "FL: %.2f    FR: %.2f",
+                        forward, strafe, turn);
+
+                 telemetry.addData("Front Powers", "FL: %.2f    FR: %.2f",
                         drivetrain.getPower(frontLeftMotor),
                         drivetrain.getPower(frontRightMotor));
                 telemetry.addLine("");
-                telemetry.addData("Back Powers",
-                        " BL: %.2f    BR: %.2f", // DO NOT REMOVE THE SPACE IN FRONT OF BL, AS IT IS INTENDED TO ALIGN NUMBERS.
+                telemetry.addData("Back Powers", " BL: %.2f    BR: %.2f",
                         drivetrain.getPower(backLeftMotor),
                         drivetrain.getPower(backRightMotor));
                 telemetry.addLine("--------------------------------");
 
-                telemetry.addData("Wanted Front Powers",
-                        "FL: %.2f    FR: %.2f",
+                telemetry.addData("Wanted Front Powers", "FL: %.2f    FR: %.2f",
                         drivetrain.getWantedPower(frontLeftMotor),
                         drivetrain.getWantedPower(frontRightMotor));
                 telemetry.addLine("");
-                telemetry.addData("Wanted Back Powers",
-                        " BL: %.2f    BR: %.2f", // DO NOT REMOVE THE SPACE IN FRONT OF BL, AS IT IS INTENDED TO ALIGN NUMBERS.
+                telemetry.addData("Wanted Back Powers", " BL: %.2f    BR: %.2f",
                         drivetrain.getWantedPower(backLeftMotor),
                         drivetrain.getWantedPower(backRightMotor));
                 telemetry.addLine("--------------------------------");
 
-                telemetry.addData("Front Ticks",
-                        "FL: %.2f    FR: %.2f",
+                telemetry.addData("Front Ticks", "FL: %.0f    FR: %.0f",
                         drivetrain.getCurrentPosition(frontLeftMotor),
                         drivetrain.getCurrentPosition(frontRightMotor));
                 telemetry.addLine("");
-                telemetry.addData("Back Powers",
-                        " BL: %.2f    BR: %.2f", // DO NOT REMOVE THE SPACE IN FRONT OF BL, AS IT IS INTENDED TO ALIGN NUMBERS.
+                telemetry.addData("Back Ticks", " BL: %.0f    BR: %.0f",
                         drivetrain.getCurrentPosition(backLeftMotor),
                         drivetrain.getCurrentPosition(backRightMotor));
                 telemetry.addLine("--------------------------------");
@@ -149,8 +162,16 @@ public class MecanumTeleOp extends LinearOpMode {
                 idle();
             }
         } finally {
-            intake.spinIntake(0.0);
-            drivetrain.drive(0.0, 0.0, 0.0, 0.0, false);
+            try {
+                intake.spinIntake(0.0);
+            } finally {
+                drivetrain.drive(0.0, 0.0, 0.0, 0.0, false);
+            }
         }
+    }
+
+    private double shapeJoystick(double input) {
+        double value = RobotMath.fixJoystick(input, DEAD_ZONE);
+        return Math.copySign(value * value, value);
     }
 }
