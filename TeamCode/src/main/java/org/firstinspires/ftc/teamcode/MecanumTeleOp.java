@@ -47,8 +47,8 @@ public class MecanumTeleOp extends LinearOpMode {
             double turn = gamepad1.right_stick_x;
 
             drivetrain.drive(forward, strafe, turn);
-            pinpoint.update();
 
+            pinpoint.update();
 
             if (gamepad2.right_trigger > 0.05) {
                 intake.spinIntake(gamepad2.right_trigger);

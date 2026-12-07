@@ -95,7 +95,7 @@ public class MecanumDrivetrain extends Drivetrain{
      * @param strafe The power to move sideways, typically the x-axis of the left stick. Positive values strafe LEFT.
      * @param turn The power to rotate, typically the x-axis of the right stick. Positive values turn COUNTER-CLOCKWISE.
      */
-    public void drive(double forward, double strafe, double turn, double loopTime, boolean smooth) {
+    public void drive(double forward, double strafe, double turn) {
         frontLeftPower  = forward - strafe - turn;
         backLeftPower   = forward + strafe - turn;
         frontRightPower = forward + strafe + turn;
@@ -201,6 +201,115 @@ public class MecanumDrivetrain extends Drivetrain{
             frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
+    }
+
+
+    /**
+     * Uses Pinpoint feedback to drive to a position measured from the pose
+     * recorded when Odometry was initialized. Positive strafe is robot-left
+     * from the starting direction. Positive heading turns counter-clockwise.
+     *
+     * @return true if the robot reached the target before the timeout.
+     */
+    public boolean driveToPosition(
+            Pinpoint pinpoint,
+            double targetForwardInches,
+            double targetLeftInches,
+            double targetHeadingDegrees,
+            double maxDrivePower,
+            double maxTurnPower,
+            double timeoutSeconds) {
+
+        double driveLimit = Range.clip(Math.abs(maxDrivePower), 0.0, 1.0);
+        double turnLimit = Range.clip(Math.abs(maxTurnPower), 0.0, 1.0);
+        if (!opMode.opModeIsActive()
+                || driveLimit == 0.0
+                || turnLimit == 0.0
+                || timeoutSeconds <= 0.0) {
+            stop();
+            return false;
+        }
+
+        final double positionTolerance = 1.0; // inches
+        final double headingTolerance = 3.0; // degrees
+        final double minimumDrivePower = Math.min(0.10, driveLimit);
+        final double minimumTurnPower = Math.min(0.10, turnLimit);
+        final double positionGain = 0.07; // power per inch of position error
+        final double headingGain = 0.015; // power per degree of heading error
+
+        boolean reachedTarget = false;
+        runtime.reset();
+
+        try {
+            while (opMode.opModeIsActive() && runtime.seconds() < timeoutSeconds) {
+                pinpoint.update();
+
+                double xError = targetForwardInches - pinpoint.getXInches();
+                double leftError = targetLeftInches - pinpoint.getYInches();
+                double distanceError = Math.hypot(xError, leftError);
+
+                double headingError = targetHeadingDegrees - pinpoint.getHeadingDegrees();
+                while (headingError > 180.0) headingError -= 360.0;
+                while (headingError < -180.0) headingError += 360.0;
+
+                if (distanceError <= positionTolerance
+                        && Math.abs(headingError) <= headingTolerance) {
+                    reachedTarget = true;
+                    break;
+                }
+
+                double fieldForward = 0.0;
+                double fieldLeft = 0.0;
+                if (distanceError > positionTolerance) {
+                    double movePower = Range.clip(
+                            distanceError * positionGain,
+                            minimumDrivePower,
+                            driveLimit);
+                    fieldForward = movePower * xError / distanceError;
+                    fieldLeft = movePower * leftError / distanceError;
+                }
+
+                double turnPower = 0.0;
+                if (Math.abs(headingError) > headingTolerance) {
+                    turnPower = Range.clip(
+                            headingError * headingGain,
+                            -turnLimit,
+                            turnLimit);
+                    if (Math.abs(turnPower) < minimumTurnPower) {
+                        turnPower = Math.copySign(minimumTurnPower, headingError);
+                    }
+                }
+
+                driveFieldRelative(
+                        fieldForward,
+                        fieldLeft,
+                        turnPower,
+                        pinpoint.getHeadingRadians(),
+                        0.02,
+                        true);
+
+                telemetry.addData(
+                        "Target Fwd / Left",
+                        "%.1f / %.1f in",
+                        targetForwardInches,
+                        targetLeftInches);
+                telemetry.addData(
+                        "Current Fwd / Left",
+                        "%.1f / %.1f in",
+                        pinpoint.getXInches(),
+                        pinpoint.getYInches());
+                telemetry.addData(
+                        "Position Error", "%.1f in", distanceError);
+                telemetry.addData(
+                        "Heading Error", "%.1f deg", headingError);
+                telemetry.update();
+                opMode.idle();
+            }
+        } finally {
+            stop();
+        }
+
+        return reachedTarget;
     }
     
     /**
