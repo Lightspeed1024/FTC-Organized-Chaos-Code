@@ -352,14 +352,14 @@ public class MecanumDrivetrain extends Drivetrain{
                 }
 
                 double fieldForward = 0.0;
-                double fieldRight = 0.0;
+                double fieldLeft = 0.0;
                 if (distanceError > positionTolerance) {
                     double movePower = Range.clip(
                             distanceError * positionGain,
                             minimumDrivePower,
                             driveLimit);
                     fieldForward = movePower * xError / distanceError;
-                    fieldRight = movePower * leftError / distanceError;
+                    fieldLeft = movePower * leftError / distanceError;
                 }
 
                  double turnPower = 0.0;
@@ -375,7 +375,7 @@ public class MecanumDrivetrain extends Drivetrain{
 
                 driveFieldRelative(
                         fieldForward,
-                        fieldRight,
+                        fieldLeft,
                         turnPower,
                         pinpoint.getHeadingRadians(),
                         0.02,
