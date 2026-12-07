@@ -2,6 +2,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class PollenShooter {
@@ -16,7 +17,7 @@ public class PollenShooter {
      */
     public void init(HardwareMap hardwareMap) {
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter.setDirection(DcMotorEx.Direction.FORWARD);
+        shooter.setDirection(DcMotorEx.Direction.REVERSE);
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         shooter.setVelocityPIDFCoefficients(kP, 0, 0, kF);
     }
