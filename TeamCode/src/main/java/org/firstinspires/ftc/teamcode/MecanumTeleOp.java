@@ -27,6 +27,7 @@ public class MecanumTeleOp extends LinearOpMode {
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
         drivetrain.init(this, hardwareMap);
+        intake.init(hardwareMap);
 
         waitForStart();
 
