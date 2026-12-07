@@ -390,7 +390,7 @@ public class MecanumDrivetrain extends Drivetrain{
                         "Current Fwd / Left",
                         "%.1f / %.1f in",
                         pinpoint.getXInches(),
-                        -pinpoint.getYInches());
+                        pinpoint.getYInches());
                 telemetry.addData(
                         "Position Error", "%.1f in", distanceError);
                 telemetry.addData(
