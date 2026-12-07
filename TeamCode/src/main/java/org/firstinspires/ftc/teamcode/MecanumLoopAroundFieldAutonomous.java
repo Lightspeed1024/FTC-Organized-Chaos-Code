@@ -17,7 +17,7 @@ public class MecanumLoopAroundFieldAutonomous extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        drivetrain.init(this, hardwareMap, SLOW_DOWN_RATE, SPEED_UP_RATE);
+        drivetrain.init(this, hardwareMap);
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();

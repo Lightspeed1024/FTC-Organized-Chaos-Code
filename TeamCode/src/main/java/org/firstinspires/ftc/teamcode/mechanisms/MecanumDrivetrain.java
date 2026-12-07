@@ -55,11 +55,9 @@ public class MecanumDrivetrain extends Drivetrain{
      * @param opMode Pass in "this". It will provide the OpMode functionalities to this class.
      * @param hwMap Pass in "hardwareMap". This will give the class access to the motor configurations on the Control Hub.
      */
-    public void init(LinearOpMode opMode, HardwareMap hwMap, double slowDownRate, double speedUpRate) {
+    public void init(LinearOpMode opMode, HardwareMap hwMap) {
         this.opMode = opMode;
         this.telemetry = opMode.telemetry;
-        this.slowDownRate = slowDownRate;
-        this.speedUpRate = speedUpRate;
 
         frontLeftMotor = hwMap.get(DcMotorEx.class, "frontLeftMotor");
         backLeftMotor = hwMap.get(DcMotorEx.class, "backLeftMotor");
@@ -97,40 +95,26 @@ public class MecanumDrivetrain extends Drivetrain{
      * @param strafe The power to move sideways, typically the x-axis of the left stick.
      * @param turn The power to rotate, typically the x-axis of the right stick.
      */
-    public void drive(double forward, double strafe, double turn, double loopTime, boolean smooth) {
-        wantedFrontLeftPower = forward + strafe + turn;
-        wantedBackLeftPower = forward - strafe + turn;
-        wantedFrontRightPower = forward - strafe - turn;
-        wantedBackRightPower = forward + strafe - turn;
+    public void drive(double forward, double strafe, double turn) {
+        double frontLeftPower = forward + strafe + turn;
+        double backLeftPower = forward - strafe + turn;
+        double frontRightPower = forward - strafe - turn;
+        double backRightPower = forward + strafe - turn;
 
         double highestPower = 1.0;
+        double maxSpeed = 1.0;
 
-        highestPower = Math.max(highestPower, Math.abs(wantedFrontLeftPower));
-        highestPower = Math.max(highestPower, Math.abs(wantedBackLeftPower));
-        highestPower = Math.max(highestPower, Math.abs(wantedFrontRightPower));
-        highestPower = Math.max(highestPower, Math.abs(wantedBackRightPower));
+        highestPower = Math.max(highestPower, Math.abs(frontLeftPower));
+        highestPower = Math.max(highestPower, Math.abs(backLeftPower));
+        highestPower = Math.max(highestPower, Math.abs(frontRightPower));
+        highestPower = Math.max(highestPower, Math.abs(backRightPower));
 
-        wantedFrontLeftPower /= highestPower;
-        wantedBackLeftPower /= highestPower;
-        wantedFrontRightPower /= highestPower;
-        wantedBackRightPower /= highestPower;
+        frontLeftMotor.setPower(maxSpeed * (frontLeftPower / highestPower));
+        backLeftMotor.setPower(maxSpeed * (backLeftPower / highestPower));
+        frontRightMotor.setPower(maxSpeed * (frontRightPower / highestPower));
+        backRightMotor.setPower(maxSpeed * (backRightPower / highestPower));
 
-        double fl, bl, fr, br;
-
-        if (smooth) {
-            fl = smoothPower(frontLeftPower, wantedFrontLeftPower, slowDownRate, speedUpRate, loopTime);
-            bl = smoothPower(backLeftPower, wantedBackLeftPower, slowDownRate, speedUpRate, loopTime);
-            fr = smoothPower(frontRightPower, wantedFrontRightPower, slowDownRate, speedUpRate, loopTime);
-            br = smoothPower(backRightPower, wantedBackRightPower, slowDownRate, speedUpRate, loopTime);
-        }
-        else {
-            fl = wantedFrontLeftPower;
-            bl = wantedBackLeftPower;
-            fr = wantedFrontRightPower;
-            br = wantedBackRightPower;
-        }
-
-        setMotorPowers(fl, bl, fr, br);
+//        setMotorPowers(frontLeftPower, backLeftPower, frontRightPower, backRightPower);
     }
 
     /**
@@ -274,7 +258,7 @@ public class MecanumDrivetrain extends Drivetrain{
         double newForward = speed * Math.sin(robotTheta);
         double newStrafe = speed * Math.cos(robotTheta);
 
-        this.drive(newForward, newStrafe, turn, loopTime, smooth);
+        this.drive(newForward, newStrafe, turn);
     }
 
     public double getYaw() {
