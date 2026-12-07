@@ -26,14 +26,7 @@ public class MecanumTeleOp extends LinearOpMode {
 
         drivetrain.init(this, hardwareMap);
 
-        while (opModeInInit()) {
-            if (gamepad1.a) {
-                frontRight.setPower(0.5);
-                frontLeft.setPower(0.5);
-                backRight.setPower(0.5);
-                backLeft.setPower(0.5);
-            }
-        }
+        waitForStart();
 
         while (opModeIsActive()) {
             double forward = -gamepad1.left_stick_y;
