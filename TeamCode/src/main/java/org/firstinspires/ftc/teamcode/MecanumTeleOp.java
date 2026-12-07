@@ -5,8 +5,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
+
 @TeleOp
 public class MecanumTeleOp extends LinearOpMode {
+
+    MecanumDrivetrain drivetrain = new MecanumDrivetrain();
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -19,6 +23,8 @@ public class MecanumTeleOp extends LinearOpMode {
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        drivetrain.init(this, hardwareMap);
 
         while (opModeInInit()) {
             if (gamepad1.a) {
@@ -34,23 +40,7 @@ public class MecanumTeleOp extends LinearOpMode {
             double strafe = gamepad1.left_stick_x;
             double turn = gamepad1.right_stick_x;
 
-            double frontLeftPower = forward + strafe + turn;
-            double backLeftPower = forward - strafe + turn;
-            double frontRightPower = forward - strafe - turn;
-            double backRightPower = forward + strafe - turn;
-
-            double highestPower = 1.0;
-            double maxSpeed = 1.0;
-
-            highestPower = Math.max(highestPower, Math.abs(frontLeftPower));
-            highestPower = Math.max(highestPower, Math.abs(backLeftPower));
-            highestPower = Math.max(highestPower, Math.abs(frontRightPower));
-            highestPower = Math.max(highestPower, Math.abs(backRightPower));
-
-            frontLeft.setPower(maxSpeed * (frontLeftPower / highestPower));
-            backLeft.setPower(maxSpeed * (backLeftPower / highestPower));
-            frontRight.setPower(maxSpeed * (frontRightPower / highestPower));
-            backRight.setPower(maxSpeed * (backRightPower / highestPower));
+            drivetrain.drive(forward, strafe, turn);
 
             telemetry.addData("Front Left Encoder", frontLeft.getCurrentPosition());
             telemetry.addData("Front Right Encoder", frontRight.getCurrentPosition());
