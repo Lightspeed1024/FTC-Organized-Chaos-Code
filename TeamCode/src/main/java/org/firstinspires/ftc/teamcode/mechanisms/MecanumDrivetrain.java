@@ -371,7 +371,7 @@ public class MecanumDrivetrain extends Drivetrain{
                 -fieldForward * Math.sin(headingRadians)
                         + fieldStrafe * Math.cos(headingRadians);
 
-        drive(robotForward, robotStrafe, turn, loopTime, smooth);
+        drive(robotForward, robotStrafe, turn);
     }
 
     public double getYaw() {

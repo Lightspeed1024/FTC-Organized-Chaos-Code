@@ -17,7 +17,7 @@ public class OdometryMovementTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        drivetrain.init(this, hardwareMap, 5.50, 2.75);
+        drivetrain.init(this, hardwareMap);
         pinpoint.init(hardwareMap);
 
         telemetry.addLine("Odometry test ready");
