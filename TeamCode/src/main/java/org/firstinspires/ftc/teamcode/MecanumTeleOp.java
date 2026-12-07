@@ -5,12 +5,14 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
 
 @TeleOp
 public class MecanumTeleOp extends LinearOpMode {
 
     MecanumDrivetrain drivetrain = new MecanumDrivetrain();
+    Intake intake = new Intake();
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -34,6 +36,14 @@ public class MecanumTeleOp extends LinearOpMode {
             double turn = gamepad1.right_stick_x;
 
             drivetrain.drive(forward, strafe, turn);
+
+            if (gamepad2.right_trigger > 0.05) {
+                intake.spinIntake(gamepad2.right_trigger);
+            } else if (gamepad2.left_trigger > 0.05) {
+                intake.spinIntake(-gamepad2.left_trigger);
+            } else {
+                intake.spinIntake(0.0);
+            }
 
             telemetry.addData("Front Left Encoder", frontLeft.getCurrentPosition());
             telemetry.addData("Front Right Encoder", frontRight.getCurrentPosition());
