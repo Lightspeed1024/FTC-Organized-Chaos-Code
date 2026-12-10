@@ -10,9 +10,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class Pinpoint {
     private static final String PINPOINT_NAME = "pinpoint";
 
-    // Measured from robot center: X pod is left; Y pod is behind.
+    // X pod is left of center; Y pod is behind center.
     private static final double X_POD_OFFSET_MM = 184.8;
-    private static final double Y_POD_OFFSET_MM = -143.0;
+    private static final double Y_POD_OFFSET_MM = -184.0;
 
     private GoBildaPinpointDriver pinpoint;
 
@@ -21,10 +21,7 @@ public class Pinpoint {
 
         pinpoint.setEncoderResolution(
                 GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        pinpoint.setOffsets(
-                X_POD_OFFSET_MM,
-                Y_POD_OFFSET_MM,
-                DistanceUnit.MM);
+        pinpoint.setOffsets(X_POD_OFFSET_MM, Y_POD_OFFSET_MM, DistanceUnit.MM);
         pinpoint.setEncoderDirections(
                 GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
@@ -33,7 +30,7 @@ public class Pinpoint {
         pinpoint.resetPosAndIMU();
     }
 
-    /** Refresh the readings. Call this once each TeleOp loop. */
+    /** Refresh the readings. Call this once each OpMode loop. */
     public void update() {
         pinpoint.update();
     }
