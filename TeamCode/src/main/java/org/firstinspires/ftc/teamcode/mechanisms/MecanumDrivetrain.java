@@ -212,7 +212,7 @@ public class MecanumDrivetrain extends Drivetrain{
      * @return true if the robot reached the target before the timeout.
      */
     public boolean driveToPosition(
-            Pinpoint pinpoint,
+            Odometry odometry,
             double targetForwardInches,
             double targetLeftInches,
             double targetHeadingDegrees,
@@ -242,13 +242,13 @@ public class MecanumDrivetrain extends Drivetrain{
 
         try {
             while (opMode.opModeIsActive() && runtime.seconds() < timeoutSeconds) {
-                pinpoint.update();
+                odometry.update();
 
-                double xError = targetForwardInches - pinpoint.getXInches();
-                double leftError = targetLeftInches - pinpoint.getYInches();
+                double xError = targetForwardInches - odometry.getXInches();
+                double leftError = targetLeftInches - odometry.getYInches();
                 double distanceError = Math.hypot(xError, leftError);
 
-                double headingError = targetHeadingDegrees - pinpoint.getHeadingDegrees();
+                double headingError = targetHeadingDegrees - odometry.getHeadingDegrees();
                 while (headingError > 180.0) headingError -= 360.0;
                 while (headingError < -180.0) headingError += 360.0;
 
@@ -284,7 +284,7 @@ public class MecanumDrivetrain extends Drivetrain{
                         fieldForward,
                         fieldLeft,
                         turnPower,
-                        pinpoint.getHeadingRadians(),
+                        odometry.getHeadingRadians(),
                         0.02,
                         true);
 
@@ -296,8 +296,8 @@ public class MecanumDrivetrain extends Drivetrain{
                 telemetry.addData(
                         "Current Fwd / Left",
                         "%.1f / %.1f in",
-                        pinpoint.getXInches(),
-                        pinpoint.getYInches());
+                        odometry.getXInches(),
+                        odometry.getYInches());
                 telemetry.addData(
                         "Position Error", "%.1f in", distanceError);
                 telemetry.addData(
@@ -311,7 +311,7 @@ public class MecanumDrivetrain extends Drivetrain{
 
         return reachedTarget;
     }
-    
+
     /**
      * Turns using the calibrated encoder distance. Positive degrees turn
      * COUNTER-CLOCKWISE.
@@ -352,7 +352,7 @@ public class MecanumDrivetrain extends Drivetrain{
         backRightPower = br;
     }
 
-     /**
+    /**
      * Drives using the driver's field direction, corrected by the robot heading.
      * Pinpoint heading is positive COUNTER-CLOCKWISE.
      */
