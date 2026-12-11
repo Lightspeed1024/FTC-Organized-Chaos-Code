@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class PollenShooter {
     private DcMotorEx shooter;
-    private static final double kP = 35;
-    private static final double kF = 16; // This is for 2400 rpm. Originally it was 15, so this might be over 2400 rpm.
+    private static final double kP = 47;
+    private static final double kF = 19; // This is for 2400 rpm. Originally it was 15, so this might be over 2400 rpm.
     // TODO: Slightly recalibrate kF and target velocity after Thanksgiving
 
     /**
