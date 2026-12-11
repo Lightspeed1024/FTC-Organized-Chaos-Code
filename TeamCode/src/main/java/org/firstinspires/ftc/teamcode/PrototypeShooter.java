@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.mechanisms.BasicIntake;
@@ -116,6 +117,14 @@ public class PrototypeShooter extends LinearOpMode {
                 intake.spinIntake(0.0);
             }
 
+            if (gamepad1.rightBumperWasPressed()) {
+                if (shooter.getDirection() == DcMotorSimple.Direction.FORWARD) {
+                    shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+                } else {
+                    shooter.setDirection(DcMotorSimple.Direction.FORWARD);
+                }
+            }
+
             TelemetryPacket packet = new TelemetryPacket();
 
             double shooterRPM = shooter.getVelocity() * 60 / 28.0;
@@ -128,6 +137,7 @@ public class PrototypeShooter extends LinearOpMode {
             telemetry.addLine("Cross to change target velocity, triangle to change step size");
             telemetry.addLine("Right dpad to increase kF, left to decrease.");
             telemetry.addLine("Up dpad to increase kP, down to decrease.");
+            telemetry.addData("Direction", shooter.getDirection());
             telemetry.addData("Speed", shooterRPM);
             telemetry.addData("Target Velocity", targetRPM);
             telemetry.addData("Step Size", stepSizes[stepIndex]);
