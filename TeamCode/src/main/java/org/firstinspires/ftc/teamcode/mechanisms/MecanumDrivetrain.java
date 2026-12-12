@@ -284,15 +284,13 @@ public class MecanumDrivetrain extends Drivetrain{
                         fieldYPower,
                         fieldXPower,
                         turnPower,
-                        pinpoint.getHeadingRadians(),
-                        0.02,
-                        true);
+                        pinpoint.getHeadingRadians());
 
                 telemetry.addData(
                         "Target Fwd / Left",
                         "%.1f / %.1f in",
-                        targetForwardInches,
-                        targetLeftInches);
+                        targetPose.getY(DistanceUnit.INCH),
+                        targetPose.getX(DistanceUnit.INCH));
                 telemetry.addData(
                         "Current Fwd / Left",
                         "%.1f / %.1f in",
