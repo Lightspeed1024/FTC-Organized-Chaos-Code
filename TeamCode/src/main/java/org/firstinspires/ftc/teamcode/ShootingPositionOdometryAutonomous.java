@@ -13,9 +13,9 @@ import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
-    private static final double START_BACK_FROM_WALL_INCHES = -3.0;
+    private static final double START_BACK_FROM_WALL_INCHES = 3.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
-    private static final double FORWARD_BEFORE_INTAKING_INCHES = 6.0;
+    private static final double FORWARD_BEFORE_INTAKING_INCHES = 3.0;
     private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
     private static final double BACKWARD_INCHES = 108.0;
     private static final double FINAL_STRAFE_RIGHT_INCHES = 40.0;
@@ -55,6 +55,14 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return;
         }
 
+        // Spin up the shooter before starting the intake, so the first ball
+        // does not reach the shooter before the flywheel is ready.
+        shooter.setRPM(SHOOTER_TARGET_RPM);
+        if (!waitForShooterReady()) {
+            shooter.stop();
+            return;
+        }
+
         // Keep the intake running for the whole path. The final cleanup stops it.
         intake.spinIntake(INTAKE_POWER);
         try {
@@ -79,7 +87,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
 
-        // 3. Move forward 6 inches to get closer to the balls.
+        // 3. Move forward 3 inches to get closer to the balls.
         double intakeForwardTarget =
                 START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
         if (!moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
@@ -140,6 +148,32 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         telemetry.update();
         sleep(INTAKE_COLLECTION_TIME_MILLISECONDS);
         return opModeIsActive();
+    }
+
+    private boolean waitForShooterReady() {
+        ElapsedTime spinupTimer = new ElapsedTime();
+        spinupTimer.reset();
+
+        while (opModeIsActive()
+                && shooter.getRPM() < SHOOTER_READY_RPM
+                && spinupTimer.seconds() < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
+            telemetry.addData(
+                    "Shooter before intake",
+                    "Spinning up: %.0f RPM",
+                    shooter.getRPM());
+            telemetry.addData("Target RPM", "%.0f", SHOOTER_TARGET_RPM);
+            telemetry.update();
+            idle();
+        }
+
+        if (!opModeIsActive() || shooter.getRPM() < SHOOTER_READY_RPM) {
+            telemetry.addLine("Shooter did not reach speed. Autonomous stopped.");
+            telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
+            telemetry.update();
+            return false;
+        }
+
+        return true;
     }
 
     private boolean shootVolley() throws InterruptedException {
