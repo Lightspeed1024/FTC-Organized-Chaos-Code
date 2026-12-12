@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
@@ -111,15 +112,10 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         sleep(1000);
     }
 
-    private boolean moveTo(
-            double forwardInches,
-            double leftInches,
-            double headingDegrees) {
+    private boolean moveTo(Pose2D targetPose) {
         boolean reachedTarget = drivetrain.moveToPosition(
                 pinpoint,
-                forwardInches,
-                leftInches,
-                headingDegrees,
+                targetPose,
                 DRIVE_POWER,
                 TURN_POWER,
                 MOVE_TIMEOUT_SECONDS);

@@ -215,7 +215,7 @@ public class MecanumDrivetrain extends Drivetrain{
      */
     public boolean moveToPosition(
             Pinpoint pinpoint,
-            Pose2D targetPose
+            Pose2D targetPose,
             double maxDrivePower,
             double maxTurnPower,
             double timeoutSeconds) {
