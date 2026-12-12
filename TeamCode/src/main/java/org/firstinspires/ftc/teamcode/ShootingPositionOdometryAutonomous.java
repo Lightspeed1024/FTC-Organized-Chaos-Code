@@ -15,16 +15,19 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double TURN_POWER = 0.30;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
     private static final double FORWARD_WHILE_INTAKING_INCHES = 4.0;
+    private static final double EXTRA_FORWARD_AFTER_STRAFE_INCHES = 6.0;
     private static final double BACKWARD_INCHES = 108.0;
     private static final double FINAL_STRAFE_RIGHT_INCHES = 40.0;
     private static final double MOVE_TIMEOUT_SECONDS = 10.0;
     private static final double INTAKE_POWER = 1.0;
+    private static final long EXTRA_INTAKE_TIME_MILLISECONDS = 1500;
+    private static final long FINAL_INTAKE_TIME_MILLISECONDS = 3000;
     private static final double SHOOTER_TARGET_RPM = 2400.0;
     private static final double SHOOTER_READY_RPM = 2160.0;
     private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
     private static final int BALLS_PER_VOLLEY = 4;
     private static final double FEED_POWER = 1.0;
-    private static final long FEED_TIME_MILLISECONDS = 600;
+    private static final long FEED_TIME_MILLISECONDS = 800;
     private static final long BETWEEN_BALLS_PAUSE_MILLISECONDS = 250;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
@@ -59,28 +62,30 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // so right is negative.
         if (!moveTo(0.0, -STRAFE_RIGHT_INCHES, 0.0)) return;
 
-        // 3–4. Turn on the intake and keep it on while moving forward 4 inches.
-        boolean reachedForwardTarget;
-        try {
-            intake.spinIntake(INTAKE_POWER);
-            reachedForwardTarget = moveTo(
-                    FORWARD_WHILE_INTAKING_INCHES,
-                    -STRAFE_RIGHT_INCHES,
-                    0.0);
-        } finally {
-            intake.spinIntake(0.0);
-        }
-        if (!reachedForwardTarget) return;
+        // 3–4. Intake while moving forward 4 inches, then keep intaking briefly.
+        if (!intakeWhileMovingTo(
+                FORWARD_WHILE_INTAKING_INCHES,
+                -STRAFE_RIGHT_INCHES,
+                EXTRA_INTAKE_TIME_MILLISECONDS)) return;
 
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(FORWARD_WHILE_INTAKING_INCHES, 0.0, 0.0)) return;
+
+        // Move 6 more inches forward with the intake on, then keep intaking
+        // for 3 more seconds to collect the balls.
+        double forwardAfterStrafeTarget =
+                FORWARD_WHILE_INTAKING_INCHES + EXTRA_FORWARD_AFTER_STRAFE_INCHES;
+        if (!intakeWhileMovingTo(
+                forwardAfterStrafeTarget,
+                0.0,
+                FINAL_INTAKE_TIME_MILLISECONDS)) return;
 
         // 6. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
         // 7. Drive backward 108 inches from the current position.
         double backwardTarget =
-                FORWARD_WHILE_INTAKING_INCHES - BACKWARD_INCHES;
+                forwardAfterStrafeTarget - BACKWARD_INCHES;
         if (!moveTo(backwardTarget, 0.0, 0.0)) return;
 
         // 8. Strafe right 40 inches while keeping the same heading.
@@ -113,6 +118,23 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             drivetrain.stop();
         }
 
+        return reachedTarget;
+    }
+
+    private boolean intakeWhileMovingTo(
+            double forwardInches,
+            double leftInches,
+            long extraIntakeTimeMilliseconds) throws InterruptedException {
+        boolean reachedTarget;
+        try {
+            intake.spinIntake(INTAKE_POWER);
+            reachedTarget = moveTo(forwardInches, leftInches, 0.0);
+            if (reachedTarget && extraIntakeTimeMilliseconds > 0) {
+                sleep(extraIntakeTimeMilliseconds);
+            }
+        } finally {
+            intake.spinIntake(0.0);
+        }
         return reachedTarget;
     }
 
