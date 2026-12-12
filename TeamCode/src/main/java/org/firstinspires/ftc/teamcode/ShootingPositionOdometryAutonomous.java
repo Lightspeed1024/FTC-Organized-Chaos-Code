@@ -2,10 +2,12 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
+import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 
 @Autonomous(name = "Shooting Position Autonomous (Odometry)")
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
@@ -18,16 +20,23 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double MOVE_TIMEOUT_SECONDS = 10.0;
     private static final double INTAKE_POWER = 1.0;
     private static final long INTAKE_TIME_MILLISECONDS = 1500;
+    private static final double SHOOTER_TARGET_RPM = 2400.0;
+    private static final double SHOOTER_READY_RPM = 2160.0;
+    private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
+    private static final double FEED_POWER = 1.0;
+    private static final long FEED_TIME_MILLISECONDS = 600;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
     private final Intake intake = new Intake();
+    private final PollenShooter shooter = new PollenShooter();
 
     @Override
     public void runOpMode() throws InterruptedException {
         drivetrain.init(this, hardwareMap);
         pinpoint.init(hardwareMap);
         intake.init(hardwareMap);
+        shooter.init(hardwareMap);
 
         telemetry.addLine("Shooting position autonomous ready");
         telemetry.addLine("Keep the robot still until you press Start");
@@ -37,10 +46,13 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
 
         if (!opModeIsActive()) {
             drivetrain.stop();
+            shooter.stop();
+            intake.spinIntake(0.0);
             return;
         }
 
-        // SHOOT HERE: shooting is not programmed yet.
+        // Shoot the preloaded game piece.
+        if (!shootOnePiece()) return;
 
         // Turn left 90 degrees in place.
         if (!moveTo(0.0, 0.0, LEFT_TURN_DEGREES)) return;
@@ -58,7 +70,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // Turn right 90 degrees to face the starting direction again.
         if (!moveTo(0.0, 0.0, 0.0)) return;
 
-        // SHOOT AGAIN HERE: shooting is not programmed yet.
+        // Shoot the game piece collected by the intake.
+        if (!shootOnePiece()) return;
 
         // Drive forward 108 inches from the starting spot.
         if (!moveTo(FINAL_FORWARD_INCHES, 0.0, 0.0)) return;
@@ -68,6 +81,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
 
         drivetrain.stop();
         intake.spinIntake(0.0);
+        shooter.stop();
         telemetry.addLine("Path complete");
         telemetry.update();
         sleep(1000);
@@ -105,5 +119,42 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         } finally {
             intake.spinIntake(0.0);
         }
+    }
+
+    private boolean shootOnePiece() throws InterruptedException {
+        shooter.setRPM(SHOOTER_TARGET_RPM);
+        ElapsedTime spinupTimer = new ElapsedTime();
+        spinupTimer.reset();
+
+        while (opModeIsActive()
+                && shooter.getRPM() < SHOOTER_READY_RPM
+                && spinupTimer.seconds() < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
+            telemetry.addData("Shooter", "Spinning up: %.0f RPM", shooter.getRPM());
+            telemetry.addData("Target", "%.0f RPM", SHOOTER_TARGET_RPM);
+            telemetry.update();
+            idle();
+        }
+
+        if (!opModeIsActive() || shooter.getRPM() < SHOOTER_READY_RPM) {
+            telemetry.addLine("Shooter did not reach speed. Autonomous stopped.");
+            telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
+            telemetry.update();
+            shooter.stop();
+            intake.spinIntake(0.0);
+            return false;
+        }
+
+        telemetry.addLine("Feeding one game piece into the shooter");
+        telemetry.update();
+
+        try {
+            intake.spinIntake(FEED_POWER);
+            sleep(FEED_TIME_MILLISECONDS);
+        } finally {
+            intake.spinIntake(0.0);
+            shooter.stop();
+        }
+
+        return opModeIsActive();
     }
 }
