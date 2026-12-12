@@ -66,10 +66,10 @@ public class MecanumTeleOp extends LinearOpMode {
             telemetry.addData("Back Left Encoder", drivetrain.getCurrentPosition(backLeftMotor));
             telemetry.addData("Back Right Encoder", drivetrain.getCurrentPosition(backRightMotor));
             telemetry.addLine();
-            telemetry.addData("Front Left Velocity", "%.1f ticks/s", frontLeft.getVelocity());
-            telemetry.addData("Front Right Velocity", "%.1f ticks/s", frontRight.getVelocity());
-            telemetry.addData("Back Left Velocity", "%.1f ticks/s", backLeft.getVelocity());
-            telemetry.addData("Back Right Velocity", "%.1f ticks/s", backRight.getVelocity());
+            telemetry.addData("Front Left Velocity", "%.1f ticks/s", drivetrain.getVelocity(frontLeftMotor));
+            telemetry.addData("Front Right Velocity", "%.1f ticks/s", drivetrain.getVelocity(frontRightMotor));
+            telemetry.addData("Back Left Velocity", "%.1f ticks/s", drivetrain.getVelocity(backLeftMotor));
+            telemetry.addData("Back Right Velocity", "%.1f ticks/s", drivetrain.getVelocity(backRightMotor));
             telemetry.addLine();
             telemetry.addData("Front Left Power", "%.2f", drivetrain.getPower(frontLeftMotor));
             telemetry.addData("Front Right Power", "%.2f", drivetrain.getPower(frontRightMotor));

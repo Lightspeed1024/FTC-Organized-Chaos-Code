@@ -295,6 +295,17 @@ public class MecanumDrivetrain extends Drivetrain{
         }
     }
 
+    /** Returns the current velocity of the motor, in ticks per second */
+    public double getVelocity(Motor motor) {
+        switch (motor) {
+            case FRONT_LEFT_MOTOR: return frontLeftMotor.getVelocity();
+            case FRONT_RIGHT_MOTOR: return frontRightMotor.getVelocity();
+            case BACK_LEFT_MOTOR: return backLeftMotor.getVelocity();
+            case BACK_RIGHT_MOTOR: return backRightMotor.getVelocity();
+            default: return 0;
+        }
+    }
+
     public void stop() {
         setMotorPowers(0, 0, 0, 0);
     }
