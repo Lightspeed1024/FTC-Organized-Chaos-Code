@@ -14,8 +14,7 @@ public class PollenShooter {
 
     public void init(HardwareMap hardwareMap) {
         shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
-        // Match the direction used in the original PrototypeShooter test.
-        shooter.setDirection(DcMotorEx.Direction.FORWARD);
+        shooter.setDirection(DcMotorEx.Direction.REVERSE);
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         shooter.setVelocityPIDFCoefficients(kP, 0.0, 0.0, kF);
     }
