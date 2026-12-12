@@ -15,14 +15,12 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double TURN_POWER = 0.30;
     private static final double START_BACK_FROM_WALL_INCHES = -3.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
-    private static final double FORWARD_WHILE_INTAKING_INCHES = 2.0;
-    private static final double EXTRA_FORWARD_AFTER_STRAFE_INCHES = 6.0;
+    private static final double FORWARD_BEFORE_INTAKING_INCHES = 4.0;
     private static final double BACKWARD_INCHES = 108.0;
     private static final double FINAL_STRAFE_RIGHT_INCHES = 40.0;
     private static final double MOVE_TIMEOUT_SECONDS = 10.0;
     private static final double INTAKE_POWER = 1.0;
-    private static final long EXTRA_INTAKE_TIME_MILLISECONDS = 1500;
-    private static final long FINAL_INTAKE_TIME_MILLISECONDS = 3000;
+    private static final long INTAKE_COLLECTION_TIME_MILLISECONDS = 3000;
     private static final double SHOOTER_TARGET_RPM = 2400.0;
     private static final double SHOOTER_READY_RPM = 2160.0;
     private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
@@ -62,42 +60,32 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
-        // 2. Strafe right 52 inches. Positive left-coordinate values mean left,
+        // 2. Strafe right 48 inches. Positive left-coordinate values mean left,
         // so right is negative.
         if (!moveTo(
                 START_BACK_FROM_WALL_INCHES,
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
 
-        // 3–4. Intake while moving forward 2 inches, then keep intaking briefly.
-        if (!intakeWhileMovingTo(
-                START_BACK_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
-                -STRAFE_RIGHT_INCHES,
-                EXTRA_INTAKE_TIME_MILLISECONDS)) return;
+        // 3. Move forward 8 inches before turning on the intake.
+        double intakeForwardTarget =
+                START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
+        if (!moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
+
+        // 4. Run the intake for 3 seconds to collect the balls.
+        if (!runIntake()) return;
 
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(
-                START_BACK_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
+                intakeForwardTarget,
                 0.0,
                 0.0)) return;
 
-        // Move 6 more inches forward with the intake on, then keep intaking
-        // for 3 more seconds to collect the balls.
-        double forwardAfterStrafeTarget =
-                START_BACK_FROM_WALL_INCHES
-                        + FORWARD_WHILE_INTAKING_INCHES
-                        + EXTRA_FORWARD_AFTER_STRAFE_INCHES;
-        if (!intakeWhileMovingTo(
-                forwardAfterStrafeTarget,
-                0.0,
-                FINAL_INTAKE_TIME_MILLISECONDS)) return;
-
-        // 6. Shoot up to four game pieces.
+        // 6. Shoot immediately after strafing left.
         if (!shootVolley()) return;
 
         // 7. Drive backward 108 inches from the current position.
-        double backwardTarget =
-                forwardAfterStrafeTarget - BACKWARD_INCHES;
+        double backwardTarget = intakeForwardTarget - BACKWARD_INCHES;
         if (!moveTo(backwardTarget, 0.0, 0.0)) return;
 
         // 8. Strafe right 40 inches while keeping the same heading.
@@ -133,21 +121,14 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         return reachedTarget;
     }
 
-    private boolean intakeWhileMovingTo(
-            double forwardInches,
-            double leftInches,
-            long extraIntakeTimeMilliseconds) throws InterruptedException {
-        boolean reachedTarget;
+    private boolean runIntake() throws InterruptedException {
         try {
             intake.spinIntake(INTAKE_POWER);
-            reachedTarget = moveTo(forwardInches, leftInches, 0.0);
-            if (reachedTarget && extraIntakeTimeMilliseconds > 0) {
-                sleep(extraIntakeTimeMilliseconds);
-            }
+            sleep(INTAKE_COLLECTION_TIME_MILLISECONDS);
         } finally {
             intake.spinIntake(0.0);
         }
-        return reachedTarget;
+        return opModeIsActive();
     }
 
     private boolean shootVolley() throws InterruptedException {
