@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
-    private static final double START_BACK_FROM_WALL_INCHES = 3.0;
+    private static final double START_BACK_FROM_WALL_INCHES = -3.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
     private static final double FORWARD_BEFORE_INTAKING_INCHES = 3.0;
     private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
