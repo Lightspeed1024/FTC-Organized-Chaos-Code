@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
-    private static final double START_AWAY_FROM_WALL_INCHES = 3.0;
+    private static final double START_BACK_FROM_WALL_INCHES = -3.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
     private static final double FORWARD_WHILE_INTAKING_INCHES = 4.0;
     private static final double EXTRA_FORWARD_AFTER_STRAFE_INCHES = 6.0;
@@ -56,8 +56,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return;
         }
 
-        // Move 3 inches forward to get away from the starting wall.
-        if (!moveTo(START_AWAY_FROM_WALL_INCHES, 0.0, 0.0)) return;
+        // Move 3 inches backward to get away from the starting wall.
+        if (!moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0)) return;
 
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
@@ -65,26 +65,26 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 2. Strafe right 48 inches. Positive left-coordinate values mean left,
         // so right is negative.
         if (!moveTo(
-                START_AWAY_FROM_WALL_INCHES,
+                START_BACK_FROM_WALL_INCHES,
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
 
         // 3–4. Intake while moving forward 4 inches, then keep intaking briefly.
         if (!intakeWhileMovingTo(
-                START_AWAY_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
+                START_BACK_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
                 -STRAFE_RIGHT_INCHES,
                 EXTRA_INTAKE_TIME_MILLISECONDS)) return;
 
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(
-                START_AWAY_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
+                START_BACK_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
                 0.0,
                 0.0)) return;
 
         // Move 6 more inches forward with the intake on, then keep intaking
         // for 3 more seconds to collect the balls.
         double forwardAfterStrafeTarget =
-                START_AWAY_FROM_WALL_INCHES
+                START_BACK_FROM_WALL_INCHES
                         + FORWARD_WHILE_INTAKING_INCHES
                         + EXTRA_FORWARD_AFTER_STRAFE_INCHES;
         if (!intakeWhileMovingTo(
