@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
-    private static final double START_BACK_FROM_WALL_INCHES = -3.0;
+    private static final double START_BACK_FROM_WALL_INCHES = 3.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
     private static final double FORWARD_BEFORE_INTAKING_INCHES = 6.0;
     private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
@@ -26,9 +26,9 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double SHOOTER_READY_RPM = 2160.0;
     private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
     private static final int BALLS_PER_VOLLEY = 4;
-    private static final double FEED_POWER = 1.0;
     private static final long FEED_TIME_MILLISECONDS = 800;
     private static final long BETWEEN_BALLS_PAUSE_MILLISECONDS = 250;
+    private static final long FOURTH_BALL_EXTRA_TIME_MILLISECONDS = 1000;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
@@ -55,19 +55,20 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return;
         }
 
-        // Start the intake, move 3 inches backward, then stop the intake to shoot.
-        boolean reachedStartingPosition;
+        // Keep the intake running for the whole path. The final cleanup stops it.
+        intake.spinIntake(INTAKE_POWER);
         try {
-            intake.spinIntake(INTAKE_POWER);
-            reachedStartingPosition = moveTo(
-                    START_BACK_FROM_WALL_INCHES,
-                    0.0,
-                    0.0);
+            runPath();
         } finally {
             intake.spinIntake(0.0);
+            shooter.stop();
+            drivetrain.stop();
         }
-        if (!reachedStartingPosition) return;
+    }
 
+    private void runPath() throws InterruptedException {
+        // Move 3 inches backward, then shoot up to four game pieces.
+        if (!moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0)) return;
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
@@ -78,7 +79,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
 
-        // 3. Move forward 6 inches before turning on the intake.
+        // 3. Move forward 6 inches to get closer to the balls.
         double intakeForwardTarget =
                 START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
         if (!moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
@@ -107,9 +108,6 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 8. Strafe right 40 inches while keeping the same heading.
         if (!moveTo(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0)) return;
 
-        drivetrain.stop();
-        intake.spinIntake(0.0);
-        shooter.stop();
         telemetry.addLine("Path complete");
         telemetry.update();
         sleep(1000);
@@ -138,12 +136,9 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     }
 
     private boolean runIntake() throws InterruptedException {
-        try {
-            intake.spinIntake(INTAKE_POWER);
-            sleep(INTAKE_COLLECTION_TIME_MILLISECONDS);
-        } finally {
-            intake.spinIntake(0.0);
-        }
+        telemetry.addLine("Intake collecting balls");
+        telemetry.update();
+        sleep(INTAKE_COLLECTION_TIME_MILLISECONDS);
         return opModeIsActive();
     }
 
@@ -185,16 +180,16 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                         BALLS_PER_VOLLEY);
                 telemetry.update();
 
-                intake.spinIntake(FEED_POWER);
                 sleep(FEED_TIME_MILLISECONDS);
-                intake.spinIntake(0.0);
 
                 if (ballNumber < BALLS_PER_VOLLEY) {
                     sleep(BETWEEN_BALLS_PAUSE_MILLISECONDS);
+                } else {
+                    // Give the fourth ball extra time to clear the shooter.
+                    sleep(FOURTH_BALL_EXTRA_TIME_MILLISECONDS);
                 }
             }
         } finally {
-            intake.spinIntake(0.0);
             shooter.stop();
         }
 
