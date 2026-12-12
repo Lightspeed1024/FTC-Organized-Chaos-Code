@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class MecanumDrivetrain extends Drivetrain{
     private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
@@ -211,11 +213,9 @@ public class MecanumDrivetrain extends Drivetrain{
      *
      * @return true if the robot reached the target before the timeout.
      */
-    public boolean moveInches(
+    public boolean moveToPosition(
             Pinpoint pinpoint,
-            double targetForwardInches,
-            double targetLeftInches,
-            double targetHeadingDegrees,
+            Pose2D targetPose
             double maxDrivePower,
             double maxTurnPower,
             double timeoutSeconds) {
@@ -244,11 +244,11 @@ public class MecanumDrivetrain extends Drivetrain{
             while (opMode.opModeIsActive() && runtime.seconds() < timeoutSeconds) {
                 pinpoint.update();
 
-                double xError = targetForwardInches - pinpoint.getXInches();
-                double leftError = targetLeftInches - pinpoint.getYInches();
-                double distanceError = Math.hypot(xError, leftError);
+                double xError = targetPose.getX(DistanceUnit.INCH) - pinpoint.getXInches();
+                double yError = targetPose.getY(DistanceUnit.INCH) - pinpoint.getYInches();
+                double distanceError = Math.hypot(xError, yError);
 
-                double headingError = targetHeadingDegrees - pinpoint.getHeadingDegrees();
+                double headingError = targetPose.getHeading(AngleUnit.DEGREES) - pinpoint.getHeadingDegrees();
                 while (headingError > 180.0) headingError -= 360.0;
                 while (headingError < -180.0) headingError += 360.0;
 
@@ -258,15 +258,15 @@ public class MecanumDrivetrain extends Drivetrain{
                     break;
                 }
 
-                double fieldForward = 0.0;
-                double fieldLeft = 0.0;
+                double fieldXPower = 0.0;
+                double fieldYPower = 0.0;
                 if (distanceError > positionTolerance) {
                     double movePower = Range.clip(
                             distanceError * positionGain,
                             minimumDrivePower,
                             driveLimit);
-                    fieldForward = movePower * xError / distanceError;
-                    fieldLeft = movePower * leftError / distanceError;
+                    fieldXPower = movePower * xError / distanceError;
+                    fieldYPower = movePower * yError / distanceError;
                 }
 
                 double turnPower = 0.0;
@@ -281,8 +281,8 @@ public class MecanumDrivetrain extends Drivetrain{
                 }
 
                 driveFieldRelative(
-                        fieldForward,
-                        fieldLeft,
+                        fieldYPower,
+                        fieldXPower,
                         turnPower,
                         pinpoint.getHeadingRadians(),
                         0.02,
