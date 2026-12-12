@@ -45,7 +45,7 @@ public class MecanumTeleOp extends LinearOpMode {
 
         while (opModeIsActive()) {
             double forward = -gamepad1.left_stick_y;
-            double strafe = gamepad1.left_stick_x; // New coordinates means left-positive
+            double strafe = gamepad1.left_stick_x;
             double turn = -gamepad1.right_stick_x; // New coordinates means counter-clockwise positive
 
             drivetrain.drive(forward, strafe, turn);
