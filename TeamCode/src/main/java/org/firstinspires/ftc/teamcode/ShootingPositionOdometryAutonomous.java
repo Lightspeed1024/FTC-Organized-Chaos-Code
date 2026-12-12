@@ -23,8 +23,10 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double SHOOTER_TARGET_RPM = 2400.0;
     private static final double SHOOTER_READY_RPM = 2160.0;
     private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
+    private static final int BALLS_PER_VOLLEY = 4;
     private static final double FEED_POWER = 1.0;
     private static final long FEED_TIME_MILLISECONDS = 600;
+    private static final long BETWEEN_BALLS_PAUSE_MILLISECONDS = 250;
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
@@ -51,8 +53,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return;
         }
 
-        // Shoot the preloaded game piece.
-        if (!shootOnePiece()) return;
+        // Shoot up to four preloaded game pieces.
+        if (!shootVolley()) return;
 
         // Turn left 90 degrees in place.
         if (!moveTo(0.0, 0.0, LEFT_TURN_DEGREES)) return;
@@ -70,8 +72,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // Turn right 90 degrees to face the starting direction again.
         if (!moveTo(0.0, 0.0, 0.0)) return;
 
-        // Shoot the game piece collected by the intake.
-        if (!shootOnePiece()) return;
+        // Shoot up to four game pieces collected by the intake.
+        if (!shootVolley()) return;
 
         // Drive forward 108 inches from the starting spot.
         if (!moveTo(FINAL_FORWARD_INCHES, 0.0, 0.0)) return;
@@ -121,35 +123,52 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         }
     }
 
-    private boolean shootOnePiece() throws InterruptedException {
+    private boolean shootVolley() throws InterruptedException {
         shooter.setRPM(SHOOTER_TARGET_RPM);
-        ElapsedTime spinupTimer = new ElapsedTime();
-        spinupTimer.reset();
-
-        while (opModeIsActive()
-                && shooter.getRPM() < SHOOTER_READY_RPM
-                && spinupTimer.seconds() < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
-            telemetry.addData("Shooter", "Spinning up: %.0f RPM", shooter.getRPM());
-            telemetry.addData("Target", "%.0f RPM", SHOOTER_TARGET_RPM);
-            telemetry.update();
-            idle();
-        }
-
-        if (!opModeIsActive() || shooter.getRPM() < SHOOTER_READY_RPM) {
-            telemetry.addLine("Shooter did not reach speed. Autonomous stopped.");
-            telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
-            telemetry.update();
-            shooter.stop();
-            intake.spinIntake(0.0);
-            return false;
-        }
-
-        telemetry.addLine("Feeding one game piece into the shooter");
-        telemetry.update();
-
         try {
-            intake.spinIntake(FEED_POWER);
-            sleep(FEED_TIME_MILLISECONDS);
+            for (int ballNumber = 1;
+                    ballNumber <= BALLS_PER_VOLLEY;
+                    ballNumber++) {
+                ElapsedTime spinupTimer = new ElapsedTime();
+                spinupTimer.reset();
+
+                while (opModeIsActive()
+                        && shooter.getRPM() < SHOOTER_READY_RPM
+                        && spinupTimer.seconds()
+                                < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
+                    telemetry.addData(
+                            "Shooter",
+                            "Spinning up: %.0f RPM",
+                            shooter.getRPM());
+                    telemetry.addData("Target", "%.0f RPM", SHOOTER_TARGET_RPM);
+                    telemetry.update();
+                    idle();
+                }
+
+                if (!opModeIsActive()
+                        || shooter.getRPM() < SHOOTER_READY_RPM) {
+                    telemetry.addLine(
+                            "Shooter did not reach speed. Autonomous stopped.");
+                    telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
+                    telemetry.update();
+                    return false;
+                }
+
+                telemetry.addData(
+                        "Feeding ball",
+                        "%d of %d",
+                        ballNumber,
+                        BALLS_PER_VOLLEY);
+                telemetry.update();
+
+                intake.spinIntake(FEED_POWER);
+                sleep(FEED_TIME_MILLISECONDS);
+                intake.spinIntake(0.0);
+
+                if (ballNumber < BALLS_PER_VOLLEY) {
+                    sleep(BETWEEN_BALLS_PAUSE_MILLISECONDS);
+                }
+            }
         } finally {
             intake.spinIntake(0.0);
             shooter.stop();
