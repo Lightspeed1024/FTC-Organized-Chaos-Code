@@ -277,10 +277,10 @@ public class MecanumDrivetrain extends Drivetrain{
 
     public double getPower(Motor motor) {
         switch (motor) {
-            case FRONT_LEFT_MOTOR: return frontLeftPower;
-            case FRONT_RIGHT_MOTOR: return frontRightPower;
-            case BACK_LEFT_MOTOR: return backLeftPower;
-            case BACK_RIGHT_MOTOR: return backRightPower;
+            case FRONT_LEFT_MOTOR: return frontLeftMotor.getPower();
+            case FRONT_RIGHT_MOTOR: return frontRightMotor.getPower();
+            case BACK_LEFT_MOTOR: return backLeftMotor.getPower();
+            case BACK_RIGHT_MOTOR: return backRightMotor.getPower();
             default: return 0;
         }
     }
