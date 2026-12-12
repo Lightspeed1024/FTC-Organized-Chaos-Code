@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 /** Reads the robot's position and heading from the goBILDA Pinpoint. */
 public class Pinpoint {
@@ -30,7 +31,9 @@ public class Pinpoint {
         pinpoint.resetPosAndIMU();
     }
 
-    /** Refresh the readings. Call this once each OpMode loop. */
+    /**
+     * Refresh the readings. Call this once each OpMode loop.
+     */
     public void update() {
         pinpoint.update();
     }
@@ -57,5 +60,12 @@ public class Pinpoint {
 
     public void recalibrateIMU() {
         pinpoint.recalibrateIMU();
+    }
+
+    public void setStartingPose(double startXInches, double startYInches, double startHeadingDegrees) {
+        pinpoint.setPosition(new Pose2D(
+                DistanceUnit.INCH, startXInches, startYInches,
+                AngleUnit.DEGREES, startHeadingDegrees
+        ));
     }
 }
