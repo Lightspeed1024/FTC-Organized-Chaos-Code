@@ -64,7 +64,7 @@ public class OdometryMovementTest extends LinearOpMode {
 
         // The drivetrain method uses left-positive coordinates; convert our
         // right-positive test distance before passing it in.
-        boolean reached = drivetrain.driveToPosition(
+        boolean reached = drivetrain.moveInches(
                 pinpoint,
                 forwardInches,
                 -rightInches,

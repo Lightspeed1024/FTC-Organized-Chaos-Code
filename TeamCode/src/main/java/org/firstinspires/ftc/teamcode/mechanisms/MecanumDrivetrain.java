@@ -211,7 +211,7 @@ public class MecanumDrivetrain extends Drivetrain{
      *
      * @return true if the robot reached the target before the timeout.
      */
-    public boolean driveToPosition(
+    public boolean moveInches(
             Pinpoint pinpoint,
             double targetForwardInches,
             double targetLeftInches,
