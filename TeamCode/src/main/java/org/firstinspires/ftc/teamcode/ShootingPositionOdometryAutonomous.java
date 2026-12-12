@@ -13,13 +13,12 @@ import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
-    private static final double DRIVE_DISTANCE_INCHES = 48.0;
-    private static final double FINAL_FORWARD_INCHES = 108.0;
-    private static final double FINAL_LEFT_STRAFE_INCHES = 48.0;
-    private static final double LEFT_TURN_DEGREES = 90.0;
+    private static final double STRAFE_RIGHT_INCHES = 48.0;
+    private static final double FORWARD_WHILE_INTAKING_INCHES = 4.0;
+    private static final double BACKWARD_INCHES = 108.0;
+    private static final double FINAL_STRAFE_RIGHT_INCHES = 40.0;
     private static final double MOVE_TIMEOUT_SECONDS = 10.0;
     private static final double INTAKE_POWER = 1.0;
-    private static final long INTAKE_TIME_MILLISECONDS = 1500;
     private static final double SHOOTER_TARGET_RPM = 2400.0;
     private static final double SHOOTER_READY_RPM = 2160.0;
     private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
@@ -53,33 +52,39 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return;
         }
 
-        // Shoot up to four preloaded game pieces.
+        // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
-        // Turn left 90 degrees in place.
-        if (!moveTo(0.0, 0.0, LEFT_TURN_DEGREES)) return;
+        // 2. Strafe right 48 inches. Positive left-coordinate values mean left,
+        // so right is negative.
+        if (!moveTo(0.0, -STRAFE_RIGHT_INCHES, 0.0)) return;
 
-        // Drive straight ahead 48 inches while facing left.
-        // The drivetrain's field coordinates use positive values for left.
-        if (!moveTo(0.0, DRIVE_DISTANCE_INCHES, LEFT_TURN_DEGREES)) return;
+        // 3–4. Turn on the intake and keep it on while moving forward 4 inches.
+        boolean reachedForwardTarget;
+        try {
+            intake.spinIntake(INTAKE_POWER);
+            reachedForwardTarget = moveTo(
+                    FORWARD_WHILE_INTAKING_INCHES,
+                    -STRAFE_RIGHT_INCHES,
+                    0.0);
+        } finally {
+            intake.spinIntake(0.0);
+        }
+        if (!reachedForwardTarget) return;
 
-        // Run the intake briefly to collect the game piece.
-        runIntake();
+        // 5. Strafe left 48 inches to return to the center line.
+        if (!moveTo(FORWARD_WHILE_INTAKING_INCHES, 0.0, 0.0)) return;
 
-        // Drive backward 48 inches along the same path to the turning spot.
-        if (!moveTo(0.0, 0.0, LEFT_TURN_DEGREES)) return;
-
-        // Turn right 90 degrees to face the starting direction again.
-        if (!moveTo(0.0, 0.0, 0.0)) return;
-
-        // Shoot up to four game pieces collected by the intake.
+        // 6. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
-        // Drive forward 108 inches from the starting spot.
-        if (!moveTo(FINAL_FORWARD_INCHES, 0.0, 0.0)) return;
+        // 7. Drive backward 108 inches from the current position.
+        double backwardTarget =
+                FORWARD_WHILE_INTAKING_INCHES - BACKWARD_INCHES;
+        if (!moveTo(backwardTarget, 0.0, 0.0)) return;
 
-        // Strafe left 48 inches while keeping the same heading.
-        if (!moveTo(FINAL_FORWARD_INCHES, FINAL_LEFT_STRAFE_INCHES, 0.0)) return;
+        // 8. Strafe right 40 inches while keeping the same heading.
+        if (!moveTo(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0)) return;
 
         drivetrain.stop();
         intake.spinIntake(0.0);
@@ -109,18 +114,6 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         }
 
         return reachedTarget;
-    }
-
-    private void runIntake() throws InterruptedException {
-        telemetry.addLine("Running intake");
-        telemetry.update();
-
-        try {
-            intake.spinIntake(INTAKE_POWER);
-            sleep(INTAKE_TIME_MILLISECONDS);
-        } finally {
-            intake.spinIntake(0.0);
-        }
     }
 
     private boolean shootVolley() throws InterruptedException {
