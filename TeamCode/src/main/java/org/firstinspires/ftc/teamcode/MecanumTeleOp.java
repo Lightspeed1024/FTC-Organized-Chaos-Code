@@ -19,20 +19,16 @@ public class MecanumTeleOp extends LinearOpMode {
     Intake intake = new Intake();
     PollenShooter shooter = new PollenShooter();
 
+    private final MecanumDrivetrain.Motor frontLeftMotor = MecanumDrivetrain.Motor.FRONT_LEFT_MOTOR;
+    private final MecanumDrivetrain.Motor frontRightMotor = MecanumDrivetrain.Motor.FRONT_RIGHT_MOTOR;
+    private final MecanumDrivetrain.Motor backLeftMotor = MecanumDrivetrain.Motor.BACK_LEFT_MOTOR;
+    private final MecanumDrivetrain.Motor backRightMotor = MecanumDrivetrain.Motor.BACK_RIGHT_MOTOR;
+
     boolean isShooterOn = false;
     private static final int SHOOTER_TARGET_RPM = 2400;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        DcMotorEx frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeftMotor");
-        DcMotorEx frontRight = hardwareMap.get(DcMotorEx.class, "frontRightMotor");
-        DcMotorEx backLeft = hardwareMap.get(DcMotorEx.class, "backLeftMotor");
-        DcMotorEx backRight = hardwareMap.get(DcMotorEx.class, "backRightMotor");
-
-        frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
-        backRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
         drivetrain.init(this, hardwareMap);
         intake.init(hardwareMap);
@@ -65,20 +61,20 @@ public class MecanumTeleOp extends LinearOpMode {
                 shooter.stop();
             }
 
-            telemetry.addData("Front Left Encoder", frontLeft.getCurrentPosition());
-            telemetry.addData("Front Right Encoder", frontRight.getCurrentPosition());
-            telemetry.addData("Back Left Encoder", backLeft.getCurrentPosition());
-            telemetry.addData("Back Right Encoder", backRight.getCurrentPosition());
+            telemetry.addData("Front Left Encoder", drivetrain.getCurrentPosition(frontLeftMotor));
+            telemetry.addData("Front Right Encoder", drivetrain.getCurrentPosition(frontRightMotor));
+            telemetry.addData("Back Left Encoder", drivetrain.getCurrentPosition(backLeftMotor));
+            telemetry.addData("Back Right Encoder", drivetrain.getCurrentPosition(backRightMotor));
             telemetry.addLine();
             telemetry.addData("Front Left Velocity", "%.1f ticks/s", frontLeft.getVelocity());
             telemetry.addData("Front Right Velocity", "%.1f ticks/s", frontRight.getVelocity());
             telemetry.addData("Back Left Velocity", "%.1f ticks/s", backLeft.getVelocity());
             telemetry.addData("Back Right Velocity", "%.1f ticks/s", backRight.getVelocity());
             telemetry.addLine();
-            telemetry.addData("Front Left Power", "%.2f", frontLeft.getPower());
-            telemetry.addData("Front Right Power", "%.2f", frontRight.getPower());
-            telemetry.addData("Back Left Power", "%.2f", backLeft.getPower());
-            telemetry.addData("Back Right Power", "%.2f", backRight.getPower());
+            telemetry.addData("Front Left Power", "%.2f", drivetrain.getPower(frontLeftMotor));
+            telemetry.addData("Front Right Power", "%.2f", drivetrain.getPower(frontRightMotor));
+            telemetry.addData("Back Left Power", "%.2f", drivetrain.getPower(backLeftMotor));
+            telemetry.addData("Back Right Power", "%.2f", drivetrain.getPower(backRightMotor));
             telemetry.update();
         }
     }
