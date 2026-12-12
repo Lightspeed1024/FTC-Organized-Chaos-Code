@@ -98,10 +98,10 @@ public class MecanumDrivetrain extends Drivetrain{
      * @param turn The power to rotate, typically the x-axis of the right stick. Positive values turn COUNTER-CLOCKWISE.
      */
     public void drive(double forward, double strafe, double turn) {
-        frontLeftPower  = forward - strafe - turn;
-        backLeftPower   = forward + strafe - turn;
-        frontRightPower = forward + strafe + turn;
-        backRightPower  = forward - strafe + turn;
+        frontLeftPower  = forward + strafe - turn;
+        backLeftPower   = forward - strafe - turn;
+        frontRightPower = forward - strafe + turn;
+        backRightPower  = forward + strafe + turn;
 
         double highestPower = 1.0;
         double maxSpeed = 1.0;
