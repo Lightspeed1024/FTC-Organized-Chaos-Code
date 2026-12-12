@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-import org.firstinspires.ftc.teamcode.mechanisms.BasicIntake;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 
 @TeleOp
 public class PrototypeShooter extends LinearOpMode {
@@ -35,7 +35,7 @@ public class PrototypeShooter extends LinearOpMode {
     int stepIndex = 1;
     boolean isTuning = false;
     boolean useCustomPIDF = true;
-    BasicIntake intake = new BasicIntake();
+    Intake intake = new Intake();
 
     @Override
     public void runOpMode() throws InterruptedException {
