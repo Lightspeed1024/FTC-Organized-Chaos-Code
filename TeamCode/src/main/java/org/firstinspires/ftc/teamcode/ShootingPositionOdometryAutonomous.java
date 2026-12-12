@@ -15,7 +15,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double TURN_POWER = 0.30;
     private static final double START_BACK_FROM_WALL_INCHES = -3.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
-    private static final double FORWARD_BEFORE_INTAKING_INCHES = 4.0;
+    private static final double FORWARD_BEFORE_INTAKING_INCHES = 6.0;
+    private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
     private static final double BACKWARD_INCHES = 108.0;
     private static final double FINAL_STRAFE_RIGHT_INCHES = 40.0;
     private static final double MOVE_TIMEOUT_SECONDS = 10.0;
@@ -67,7 +68,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
 
-        // 3. Move forward 8 inches before turning on the intake.
+        // 3. Move forward 6 inches before turning on the intake.
         double intakeForwardTarget =
                 START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
         if (!moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
@@ -75,9 +76,14 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 4. Run the intake for 3 seconds to collect the balls.
         if (!runIntake()) return;
 
+        // Back up 4 inches after intaking.
+        double intakeReturnTarget =
+                intakeForwardTarget - BACKWARD_AFTER_INTAKING_INCHES;
+        if (!moveTo(intakeReturnTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
+
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(
-                intakeForwardTarget,
+                intakeReturnTarget,
                 0.0,
                 0.0)) return;
 
@@ -85,7 +91,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         if (!shootVolley()) return;
 
         // 7. Drive backward 108 inches from the current position.
-        double backwardTarget = intakeForwardTarget - BACKWARD_INCHES;
+        double backwardTarget = intakeReturnTarget - BACKWARD_INCHES;
         if (!moveTo(backwardTarget, 0.0, 0.0)) return;
 
         // 8. Strafe right 40 inches while keeping the same heading.
