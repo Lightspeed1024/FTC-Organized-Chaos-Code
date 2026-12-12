@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
-    private static final double START_BACK_FROM_WALL_INCHES = -3.0;
+    private static final double START_FORWARD_OFFSET_INCHES = 0.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
     private static final double FORWARD_BEFORE_INTAKING_INCHES = 6.0;
     private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
@@ -55,22 +55,19 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return;
         }
 
-        // Move 3 inches backward to get away from the starting wall.
-        if (!moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0)) return;
-
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
         // 2. Strafe right 48 inches. Positive left-coordinate values mean left,
         // so right is negative.
         if (!moveTo(
-                START_BACK_FROM_WALL_INCHES,
+                START_FORWARD_OFFSET_INCHES,
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
 
         // 3. Move forward 6 inches before turning on the intake.
         double intakeForwardTarget =
-                START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
+                START_FORWARD_OFFSET_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
         if (!moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
 
         // 4. Run the intake for 3 seconds to collect the balls.
