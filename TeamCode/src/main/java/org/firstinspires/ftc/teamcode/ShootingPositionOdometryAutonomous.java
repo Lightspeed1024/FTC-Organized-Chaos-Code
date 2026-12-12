@@ -14,8 +14,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
     private static final double START_BACK_FROM_WALL_INCHES = -3.0;
-    private static final double STRAFE_RIGHT_INCHES = 48.0;
-    private static final double FORWARD_WHILE_INTAKING_INCHES = 4.0;
+    private static final double STRAFE_RIGHT_INCHES = 52.0;
+    private static final double FORWARD_WHILE_INTAKING_INCHES = 2.0;
     private static final double EXTRA_FORWARD_AFTER_STRAFE_INCHES = 6.0;
     private static final double BACKWARD_INCHES = 108.0;
     private static final double FINAL_STRAFE_RIGHT_INCHES = 40.0;
@@ -62,14 +62,14 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
-        // 2. Strafe right 48 inches. Positive left-coordinate values mean left,
+        // 2. Strafe right 52 inches. Positive left-coordinate values mean left,
         // so right is negative.
         if (!move(
                 START_BACK_FROM_WALL_INCHES,
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
 
-        // 3–4. Intake while moving forward 4 inches, then keep intaking briefly.
+        // 3–4. Intake while moving forward 2 inches, then keep intaking briefly.
         if (!intakeWhileMovingTo(
                 START_BACK_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
                 -STRAFE_RIGHT_INCHES,
