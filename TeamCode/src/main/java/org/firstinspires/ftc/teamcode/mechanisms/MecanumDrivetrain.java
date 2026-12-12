@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -12,22 +13,28 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class MecanumDrivetrain extends Drivetrain{
-    private DcMotor frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
+    private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
     private IMU imu;
     private Telemetry telemetry;
     private LinearOpMode opMode;
     public enum Motor {FRONT_LEFT_MOTOR, FRONT_RIGHT_MOTOR, BACK_LEFT_MOTOR, BACK_RIGHT_MOTOR}
 
-    private static final double COUNTS_PER_MOTOR_REV = 560.0;
-    private static final double DRIVE_GEAR_REDUCTION = 1.0;
+    private static final double COUNTS_PER_MOTOR_REV = 28; // REV HD Hex Motor
+    private static final double DRIVE_GEAR_REDUCTION = 20; // 20:1 UltraPlanetary Gearbox
     private static final double WHEEL_DIAMETER_INCHES = 2.95276; // REV 75mm Mecanum Wheels
+    private static final double WHEEL_DIAMETER_MILLIMETERS = 75;
     private static final double TRACK_WIDTH_INCHES = 15.9;
+    private static final double TRACK_WIDTH_MILLIMETERS = 404;
     // The robot previously turned about 45 degrees when commanded to turn 90.
     private static final double TURN_DISTANCE_MULTIPLIER = 1;
-    private static final double TURN_CIRCUMFERENCE = Math.PI * TRACK_WIDTH_INCHES;
+    private static final double TURN_CIRCUMFERENCE_MILLIMETERS = Math.PI * TRACK_WIDTH_MILLIMETERS;
+    private static final double TURN_CIRCUMFERENCE_INCHES = Math.PI * TRACK_WIDTH_INCHES;
     private static final double COUNTS_PER_INCH =
             (COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION)
                     / (WHEEL_DIAMETER_INCHES * Math.PI);
+    private static final double COUNTS_PER_MILLIMETER =
+            (COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION)
+                    / (WHEEL_DIAMETER_MILLIMETERS * Math.PI);
     private final ElapsedTime runtime = new ElapsedTime();
 
     private double frontLeftPower = 0.0;
@@ -49,24 +56,23 @@ public class MecanumDrivetrain extends Drivetrain{
      * @param hwMap Pass in "hardwareMap". This will give the class access to the motor configurations on the Control Hub.
      */
     public void init(LinearOpMode opMode, HardwareMap hwMap) {
-        init(opMode, hwMap, 5.50, 2.75);
-    }
-
-    public void init(LinearOpMode opMode, HardwareMap hwMap, double slowDownRate, double speedUpRate) {
         this.opMode = opMode;
         this.telemetry = opMode.telemetry;
-        this.slowDownRate = slowDownRate;
-        this.speedUpRate = speedUpRate;
 
-        frontLeftMotor = hwMap.get(DcMotor.class, "frontLeftMotor");
-        backLeftMotor = hwMap.get(DcMotor.class, "backLeftMotor");
-        frontRightMotor = hwMap.get(DcMotor.class, "frontRightMotor");
-        backRightMotor = hwMap.get(DcMotor.class, "backRightMotor");
+        frontLeftMotor = hwMap.get(DcMotorEx.class, "frontLeftMotor");
+        backLeftMotor = hwMap.get(DcMotorEx.class, "backLeftMotor");
+        frontRightMotor = hwMap.get(DcMotorEx.class, "frontRightMotor");
+        backRightMotor = hwMap.get(DcMotorEx.class, "backRightMotor");
 
         frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
+
+        frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -84,45 +90,31 @@ public class MecanumDrivetrain extends Drivetrain{
     }
 
     /**
-     * A robot-relative drive method. The movements are made relative to the robot's POV.
+     * A robot-relative drive method. The movements are made relative to the robot's POV. This method sets the powers for the motors to move at.
      * @param forward The power at which to drive forward, typically given by the left stick y-axis on the gamepad.
      * @param strafe The power to move sideways, typically the x-axis of the left stick.
      * @param turn The power to rotate, typically the x-axis of the right stick.
      */
-    public void driveTeleOp(double forward, double strafe, double turn, double loopTime, boolean smooth) {
-        wantedFrontLeftPower = forward + strafe + turn;
-        wantedBackLeftPower = forward - strafe + turn;
-        wantedFrontRightPower = forward - strafe - turn;
-        wantedBackRightPower = forward + strafe - turn;
+    public void drive(double forward, double strafe, double turn) {
+        double frontLeftPower = forward + strafe + turn;
+        double backLeftPower = forward - strafe + turn;
+        double frontRightPower = forward - strafe - turn;
+        double backRightPower = forward + strafe - turn;
 
         double highestPower = 1.0;
+        double maxSpeed = 1.0;
 
-        highestPower = Math.max(highestPower, Math.abs(wantedFrontLeftPower));
-        highestPower = Math.max(highestPower, Math.abs(wantedBackLeftPower));
-        highestPower = Math.max(highestPower, Math.abs(wantedFrontRightPower));
-        highestPower = Math.max(highestPower, Math.abs(wantedBackRightPower));
+        highestPower = Math.max(highestPower, Math.abs(frontLeftPower));
+        highestPower = Math.max(highestPower, Math.abs(backLeftPower));
+        highestPower = Math.max(highestPower, Math.abs(frontRightPower));
+        highestPower = Math.max(highestPower, Math.abs(backRightPower));
 
-        wantedFrontLeftPower /= highestPower;
-        wantedBackLeftPower /= highestPower;
-        wantedFrontRightPower /= highestPower;
-        wantedBackRightPower /= highestPower;
+        frontLeftMotor.setPower(maxSpeed * (frontLeftPower / highestPower));
+        backLeftMotor.setPower(maxSpeed * (backLeftPower / highestPower));
+        frontRightMotor.setPower(maxSpeed * (frontRightPower / highestPower));
+        backRightMotor.setPower(maxSpeed * (backRightPower / highestPower));
 
-        double fl, bl, fr, br;
-
-        if (smooth) {
-            fl = smoothPower(frontLeftPower, wantedFrontLeftPower, slowDownRate, speedUpRate, loopTime);
-            bl = smoothPower(backLeftPower, wantedBackLeftPower, slowDownRate, speedUpRate, loopTime);
-            fr = smoothPower(frontRightPower, wantedFrontRightPower, slowDownRate, speedUpRate, loopTime);
-            br = smoothPower(backRightPower, wantedBackRightPower, slowDownRate, speedUpRate, loopTime);
-        }
-        else {
-            fl = wantedFrontLeftPower;
-            bl = wantedBackLeftPower;
-            fr = wantedFrontRightPower;
-            br = wantedBackRightPower;
-        }
-
-        setMotorPowers(fl, bl, fr, br);
+//        setMotorPowers(frontLeftPower, backLeftPower, frontRightPower, backRightPower);
     }
 
     /**
@@ -147,9 +139,7 @@ public class MecanumDrivetrain extends Drivetrain{
 
         int forwardTicks = inchesToTicks(forward);
         int strafeTicks = inchesToTicks(strafe);
-        double turnInches = (turnDegrees / 360.0)
-                * TURN_CIRCUMFERENCE
-                * TURN_DISTANCE_MULTIPLIER;
+        double turnInches = (turnDegrees / 360.0) * TURN_CIRCUMFERENCE_INCHES;
         int turnTicks = inchesToTicks(turnInches);
 
         int frontLeftTarget = frontLeftMotor.getCurrentPosition() + forwardTicks + strafeTicks + turnTicks;
@@ -212,32 +202,7 @@ public class MecanumDrivetrain extends Drivetrain{
             frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
     }
-
-    /**
-     * Drives the left and right sides independently using encoder distances.
-     * Positive distances move forward and negative distances move backward.
-     */
-    public void driveInches(
-            double speed,
-            double leftInches,
-            double rightInches,
-            double timeoutSeconds
-    ) {
-        double forwardInches = (leftInches + rightInches) / 2.0;
-        double turnInches = (leftInches - rightInches) / 2.0;
-        double turnDegrees = (turnInches / (TURN_CIRCUMFERENCE * TURN_DISTANCE_MULTIPLIER)) * 360.0;
-
-        driveInches(speed, forwardInches, 0.0, turnDegrees, timeoutSeconds);
-    }
-
-    /**
-     * Strafes using encoder distance. Positive inches move right;
-     * negative inches move left.
-     */
-    public void strafeInches(double speed, double inches, double timeoutSeconds) {
-        driveInches(speed, 0.0, inches, 0.0, timeoutSeconds);
-    }
-
+    
     /**
      * Turns using the calibrated encoder distance. Positive degrees turn
      * clockwise; negative degrees turn counterclockwise.
@@ -293,7 +258,7 @@ public class MecanumDrivetrain extends Drivetrain{
         double newForward = speed * Math.sin(robotTheta);
         double newStrafe = speed * Math.cos(robotTheta);
 
-        this.driveTeleOp(newForward, newStrafe, turn, loopTime, smooth);
+        this.drive(newForward, newStrafe, turn);
     }
 
     public double getYaw() {
@@ -339,5 +304,9 @@ public class MecanumDrivetrain extends Drivetrain{
      */
     private int inchesToTicks(double inches) {
         return (int) Math.round(inches * COUNTS_PER_INCH);
+    }
+
+    private int millimetersToTicks(double millimeters) {
+        return (int) Math.round(millimeters * COUNTS_PER_MILLIMETER);
     }
 }
