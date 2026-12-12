@@ -390,10 +390,10 @@ public class MecanumDrivetrain extends Drivetrain{
 
     public double getPower(Motor motor) {
         switch (motor) {
-            case FRONT_LEFT_MOTOR: return frontLeftPower;
-            case FRONT_RIGHT_MOTOR: return frontRightPower;
-            case BACK_LEFT_MOTOR: return backLeftPower;
-            case BACK_RIGHT_MOTOR: return backRightPower;
+            case FRONT_LEFT_MOTOR: return frontLeftMotor.getPower();
+            case FRONT_RIGHT_MOTOR: return frontRightMotor.getPower();
+            case BACK_LEFT_MOTOR: return backLeftMotor.getPower();
+            case BACK_RIGHT_MOTOR: return backRightMotor.getPower();
             default: return 0;
         }
     }
@@ -404,6 +404,17 @@ public class MecanumDrivetrain extends Drivetrain{
             case FRONT_RIGHT_MOTOR: return wantedFrontRightPower;
             case BACK_LEFT_MOTOR: return wantedBackLeftPower;
             case BACK_RIGHT_MOTOR: return wantedBackRightPower;
+            default: return 0;
+        }
+    }
+
+    /** Returns the current velocity of the motor, in ticks per second */
+    public double getVelocity(Motor motor) {
+        switch (motor) {
+            case FRONT_LEFT_MOTOR: return frontLeftMotor.getVelocity();
+            case FRONT_RIGHT_MOTOR: return frontRightMotor.getVelocity();
+            case BACK_LEFT_MOTOR: return backLeftMotor.getVelocity();
+            case BACK_RIGHT_MOTOR: return backRightMotor.getVelocity();
             default: return 0;
         }
     }
