@@ -6,13 +6,21 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
+import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
+import org.firstinspires.ftc.teamcode.utilities.RobotMath;
 
 @TeleOp
 public class MecanumTeleOp extends LinearOpMode {
 
     MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     Intake intake = new Intake();
+    PollenShooter shooter = new PollenShooter();
+
+    boolean isShooterOn = false;
+    private static final int SHOOTER_TARGET_RPM = 2400;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -28,6 +36,7 @@ public class MecanumTeleOp extends LinearOpMode {
 
         drivetrain.init(this, hardwareMap);
         intake.init(hardwareMap);
+        shooter.init(hardwareMap);
 
         waitForStart();
 
@@ -44,6 +53,16 @@ public class MecanumTeleOp extends LinearOpMode {
                 intake.spinIntake(-gamepad2.left_trigger);
             } else {
                 intake.spinIntake(0.0);
+            }
+
+            if (gamepad2.aWasPressed()) {
+                isShooterOn = !isShooterOn;
+            }
+
+            if (isShooterOn) {
+                shooter.setRPM(SHOOTER_TARGET_RPM);
+            } else {
+                shooter.stop();
             }
 
             telemetry.addData("Front Left Encoder", frontLeft.getCurrentPosition());
