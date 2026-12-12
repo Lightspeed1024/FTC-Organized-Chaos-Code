@@ -356,23 +356,24 @@ public class MecanumDrivetrain extends Drivetrain{
      * Drives using the driver's field direction, corrected by the robot heading.
      * Pinpoint heading is positive COUNTER-CLOCKWISE.
      */
-    public void driveFieldRelative(
-            double fieldForward,
-            double fieldStrafe,
-            double turn,
-            double headingRadians,
-            double loopTime,
-            boolean smooth) {
+     public void driveFieldRelative(
+             double fieldForward, // +Y on Pedro field (push stick up: -gamepad1.left_stick_y)
+             double fieldRight,   // +X on Pedro field (push stick right: gamepad1.left_stick_x)
+             double turn,
+             double headingRadians) {
 
-        double robotForward =
-                fieldForward * Math.cos(headingRadians)
-                        + fieldStrafe * Math.sin(headingRadians);
-        double robotStrafe =
-                -fieldForward * Math.sin(headingRadians)
-                        + fieldStrafe * Math.cos(headingRadians);
+         // Robot +X (forward)
+         double robotForward =
+                 fieldRight * Math.cos(headingRadians)
+                         + fieldForward * Math.sin(headingRadians);
 
-        drive(robotForward, robotStrafe, turn);
-    }
+         // Robot -Y (strafe right)
+         double robotRight =
+                 fieldRight * Math.sin(headingRadians)
+                         - fieldForward * Math.cos(headingRadians);
+
+         drive(robotForward, robotRight, turn);
+     }
 
     public double getYaw() {
         return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
