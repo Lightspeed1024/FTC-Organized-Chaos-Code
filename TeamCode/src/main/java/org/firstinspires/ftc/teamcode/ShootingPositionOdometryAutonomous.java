@@ -57,14 +57,14 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         }
 
         // Move 3 inches backward to get away from the starting wall.
-        if (!move(START_BACK_FROM_WALL_INCHES, 0.0, 0.0)) return;
+        if (!moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0)) return;
 
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
         // 2. Strafe right 48 inches. Positive left-coordinate values mean left,
         // so right is negative.
-        if (!move(
+        if (!moveTo(
                 START_BACK_FROM_WALL_INCHES,
                 -STRAFE_RIGHT_INCHES,
                 0.0)) return;
@@ -76,7 +76,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 EXTRA_INTAKE_TIME_MILLISECONDS)) return;
 
         // 5. Strafe left 48 inches to return to the center line.
-        if (!move(
+        if (!moveTo(
                 START_BACK_FROM_WALL_INCHES + FORWARD_WHILE_INTAKING_INCHES,
                 0.0,
                 0.0)) return;
@@ -98,10 +98,10 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 7. Drive backward 108 inches from the current position.
         double backwardTarget =
                 forwardAfterStrafeTarget - BACKWARD_INCHES;
-        if (!move(backwardTarget, 0.0, 0.0)) return;
+        if (!moveTo(backwardTarget, 0.0, 0.0)) return;
 
         // 8. Strafe right 40 inches while keeping the same heading.
-        if (!move(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0)) return;
+        if (!moveTo(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0)) return;
 
         drivetrain.stop();
         intake.spinIntake(0.0);
@@ -111,11 +111,11 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         sleep(1000);
     }
 
-    private boolean move(
+    private boolean moveTo(
             double forwardInches,
             double leftInches,
             double headingDegrees) {
-        boolean reachedTarget = drivetrain.moveInches(
+        boolean reachedTarget = drivetrain.driveToPosition(
                 pinpoint,
                 forwardInches,
                 leftInches,
@@ -140,7 +140,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         boolean reachedTarget;
         try {
             intake.spinIntake(INTAKE_POWER);
-            reachedTarget = move(forwardInches, leftInches, 0.0);
+            reachedTarget = moveTo(forwardInches, leftInches, 0.0);
             if (reachedTarget && extraIntakeTimeMilliseconds > 0) {
                 sleep(extraIntakeTimeMilliseconds);
             }
