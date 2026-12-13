@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class PollenShooter {
     private static final String SHOOTER_NAME = "shooter";
     private static final double TICKS_PER_MOTOR_REVOLUTION = 28.0;
-    private static final double kP = 35.0;
-    private static final double kF = 16.0;
+    private static final double kP = 47.0;
+    private static final double kF = 19.0;
 
     private DcMotorEx shooter;
 
