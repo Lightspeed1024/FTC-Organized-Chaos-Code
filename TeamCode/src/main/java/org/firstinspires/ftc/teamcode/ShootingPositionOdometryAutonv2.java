@@ -8,10 +8,10 @@ import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
-import org.firstinspires.ftc.teamcode.mechanisms.ServoGate;
+// import org.firstinspires.ftc.teamcode.mechanisms.ServoGate;
 
 @Autonomous(name = "Shooting Position Autonomous (Odometry)")
-public class ShootingPositionOdometryAutonomous extends LinearOpMode {
+public class ShootingPositionOdometryAutonv2 extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
     private static final double START_BACKWARD_INCHES = 3.0;
@@ -37,7 +37,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private final Pinpoint pinpoint = new Pinpoint();
     private final Intake intake = new Intake();
     private final PollenShooter shooter = new PollenShooter();
-    private final ServoGate gate = new ServoGate();
+    // private final ServoGate gate = new ServoGate();
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -45,7 +45,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         pinpoint.init(hardwareMap);
         intake.init(hardwareMap);
         shooter.init(hardwareMap);
-        gate.init(hardwareMap);
+        // gate.init(hardwareMap);
 
         telemetry.addLine("Shooting position autonomous ready");
         telemetry.addLine("Keep the robot still until you press Start");
@@ -57,7 +57,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             drivetrain.stop();
             shooter.stop();
             intake.spinIntake(0.0);
-            gate.close();
+            // gate.close();
             return;
         }
 
@@ -76,7 +76,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         } finally {
             intake.spinIntake(0.0);
             shooter.stop();
-            gate.close();
+            // gate.close();
             drivetrain.stop();
         }
     }
@@ -109,7 +109,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 FIRST_TURN_RIGHT_DEGREES)) return;
 
         // 10. Close the servo gate.
-        gate.close();
+        // gate.close();
 
         // 11. Drive backward 40 inches to return to the previous position.
         double leftPositionAfterBacking =
@@ -192,15 +192,15 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         shooter.setRPM(SHOOTER_TARGET_RPM);
         try {
             for (int ballNumber = 1;
-                    ballNumber <= BALLS_PER_VOLLEY;
-                    ballNumber++) {
+                 ballNumber <= BALLS_PER_VOLLEY;
+                 ballNumber++) {
                 ElapsedTime spinupTimer = new ElapsedTime();
                 spinupTimer.reset();
 
                 while (opModeIsActive()
                         && shooter.getRPM() < SHOOTER_READY_RPM
                         && spinupTimer.seconds()
-                                < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
+                        < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
                     telemetry.addData(
                             "Shooter",
                             "Spinning up: %.0f RPM",
