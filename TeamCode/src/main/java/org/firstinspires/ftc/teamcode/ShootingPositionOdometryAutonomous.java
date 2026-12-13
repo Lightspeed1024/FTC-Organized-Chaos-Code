@@ -103,18 +103,20 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(
                 intakeReturnTarget,
-                1,
+                0,
                 0.0, 10)) return;
 
         // 6. Shoot immediately after strafing left.
         if (!shootVolley()) return;
 
+        if (!moveTo(intakeReturnTarget, -24, 0,3)) return;
+
         // 7. Drive backward 108 inches from the current position.
         double backwardTarget = intakeReturnTarget - BACKWARD_INCHES;
         if (!moveTo(backwardTarget, 0.0, 0.0, 10)) return;
 
-        // 8. Strafe right 60 inches while keeping the same heading.
-        if (!moveTo(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0, 5)) return;
+        // 8. Strafe into park while keeping the same heading.
+        if (!moveTo(backwardTarget, -24, 0.0, 5)) return;
 
         telemetry.addLine("Path complete");
         telemetry.update();
