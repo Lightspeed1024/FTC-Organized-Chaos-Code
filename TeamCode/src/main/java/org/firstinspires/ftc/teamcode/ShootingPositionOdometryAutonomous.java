@@ -37,7 +37,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
 
     private static final Pose2D startPose = new Pose2D(
             DistanceUnit.INCH, 60, ROBOT_CENTER_TO_FRONT_INCHES,
-            AngleUnit.DEGREES, 90);
+            AngleUnit.DEGREES, -90);
 
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
