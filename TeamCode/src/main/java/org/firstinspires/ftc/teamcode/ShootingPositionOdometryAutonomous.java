@@ -18,7 +18,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double FORWARD_BEFORE_INTAKING_INCHES = 5.0;
     private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
     private static final double BACKWARD_INCHES = 100.0;
-    private static final double FINAL_STRAFE_RIGHT_INCHES = 50.0;
+    private static final double FINAL_STRAFE_RIGHT_INCHES = 60.0;
     private static final double MOVE_TIMEOUT_SECONDS = 15.0;
     private static final double INTAKE_POWER = 1.0;
     private static final long INTAKE_COLLECTION_TIME_MILLISECONDS = 3000;
@@ -103,7 +103,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(
                 intakeReturnTarget,
-                0.0,
+                1,
                 0.0, 10)) return;
 
         // 6. Shoot immediately after strafing left.
@@ -113,7 +113,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         double backwardTarget = intakeReturnTarget - BACKWARD_INCHES;
         if (!moveTo(backwardTarget, 0.0, 0.0, 10)) return;
 
-        // 8. Strafe right 40 inches while keeping the same heading.
+        // 8. Strafe right 60 inches while keeping the same heading.
         if (!moveTo(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0, 5)) return;
 
         telemetry.addLine("Path complete");
