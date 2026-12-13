@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
@@ -14,6 +16,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double DRIVE_POWER = 0.45;
     private static final double TURN_POWER = 0.30;
+    private static final double ROBOT_CENTER_TO_FRONT_INCHES = 9.3;
     private static final double START_BACK_FROM_WALL_INCHES = -5.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
     private static final double FORWARD_BEFORE_INTAKING_INCHES = 3.0;
@@ -31,6 +34,10 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final long BETWEEN_BALLS_PAUSE_MILLISECONDS = 250;
     private static final long FOURTH_BALL_EXTRA_TIME_MILLISECONDS = 1000;
 
+    private static final Pose2D startPose = new Pose2D(
+            DistanceUnit.INCH, 60, ROBOT_CENTER_TO_FRONT_INCHES,
+            AngleUnit.DEGREES, 90);
+
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
     private final Intake intake = new Intake();
@@ -46,6 +53,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         telemetry.addLine("Shooting position autonomous ready");
         telemetry.addLine("Keep the robot still until you press Start");
         telemetry.update();
+
+        pinpoint.setStartingPose(startPose);
 
         waitForStart();
 
