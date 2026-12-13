@@ -76,7 +76,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
 
     private void runPath() throws InterruptedException {
         // Move 3 inches backward, then shoot up to four game pieces.
-        if (!moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0)) return;
+        if (!moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0, 3)) return;
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
 
@@ -85,12 +85,12 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         if (!moveTo(
                 START_BACK_FROM_WALL_INCHES,
                 -STRAFE_RIGHT_INCHES,
-                0.0)) return;
+                0.0, 10)) return;
 
         // 3. Move forward 3 inches to get closer to the balls.
         double intakeForwardTarget =
                 START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
-        if (!moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
+        moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0, 5);
 
         // 4. Run the intake for 3 seconds to collect the balls.
         if (!runIntake()) return;
@@ -98,23 +98,23 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // Back up 4 inches after intaking.
         double intakeReturnTarget =
                 intakeForwardTarget - BACKWARD_AFTER_INTAKING_INCHES;
-        if (!moveTo(intakeReturnTarget, -STRAFE_RIGHT_INCHES, 0.0)) return;
+        if (!moveTo(intakeReturnTarget, -STRAFE_RIGHT_INCHES, 0.0, 3)) return;
 
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(
                 intakeReturnTarget,
                 0.0,
-                0.0)) return;
+                0.0, 10)) return;
 
         // 6. Shoot immediately after strafing left.
         if (!shootVolley()) return;
 
         // 7. Drive backward 108 inches from the current position.
         double backwardTarget = intakeReturnTarget - BACKWARD_INCHES;
-        if (!moveTo(backwardTarget, 0.0, 0.0)) return;
+        if (!moveTo(backwardTarget, 0.0, 0.0, 10)) return;
 
         // 8. Strafe right 40 inches while keeping the same heading.
-        if (!moveTo(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0)) return;
+        if (!moveTo(backwardTarget, -FINAL_STRAFE_RIGHT_INCHES, 0.0, 5)) return;
 
         telemetry.addLine("Path complete");
         telemetry.update();
@@ -124,7 +124,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private boolean moveTo(
             double forwardInches,
             double leftInches,
-            double headingDegrees) {
+            double headingDegrees,
+            double timeoutSeconds) {
         boolean reachedTarget = drivetrain.driveToPosition(
                 pinpoint,
                 forwardInches,
@@ -132,7 +133,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 headingDegrees,
                 DRIVE_POWER,
                 TURN_POWER,
-                MOVE_TIMEOUT_SECONDS);
+                timeoutSeconds);
 
         if (!reachedTarget && opModeIsActive()) {
             telemetry.addLine("Move timed out. Autonomous stopped.");
