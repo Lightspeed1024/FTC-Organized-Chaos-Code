@@ -15,10 +15,10 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double TURN_POWER = 0.30;
     private static final double START_BACK_FROM_WALL_INCHES = -5.0;
     private static final double STRAFE_RIGHT_INCHES = 48.0;
-    private static final double FORWARD_BEFORE_INTAKING_INCHES = 3.0;
+    private static final double FORWARD_BEFORE_INTAKING_INCHES = 5.0;
     private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
-    private static final double BACKWARD_INCHES = 108.0;
-    private static final double FINAL_STRAFE_RIGHT_INCHES = 40.0;
+    private static final double BACKWARD_INCHES = 100.0;
+    private static final double FINAL_STRAFE_RIGHT_INCHES = 50.0;
     private static final double MOVE_TIMEOUT_SECONDS = 15.0;
     private static final double INTAKE_POWER = 1.0;
     private static final long INTAKE_COLLECTION_TIME_MILLISECONDS = 3000;
