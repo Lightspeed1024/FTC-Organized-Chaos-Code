@@ -17,7 +17,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final double STRAFE_RIGHT_INCHES = 48.0;
     private static final double FORWARD_BEFORE_INTAKING_INCHES = 5.0;
     private static final double BACKWARD_AFTER_INTAKING_INCHES = 4.0;
-    private static final double BACKWARD_INCHES = 100.0;
+    private static final double BACKWARD_INCHES = 80.0;
     private static final double FINAL_STRAFE_RIGHT_INCHES = 60.0;
     private static final double MOVE_TIMEOUT_SECONDS = 15.0;
     private static final double INTAKE_POWER = 1.0;
@@ -90,7 +90,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 3. Move forward 3 inches to get closer to the balls.
         double intakeForwardTarget =
                 START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
-        moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0, 5);
+        moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0, 3);
 
         // 4. Run the intake for 3 seconds to collect the balls.
         if (!runIntake()) return;
@@ -109,14 +109,14 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         // 6. Shoot immediately after strafing left.
         if (!shootVolley()) return;
 
-        if (!moveTo(intakeReturnTarget, -24, 0,3)) return;
+        if (!moveTo(intakeReturnTarget, -36, 0,3)) return;
 
         // 7. Drive backward 108 inches from the current position.
         double backwardTarget = intakeReturnTarget - BACKWARD_INCHES;
-        if (!moveTo(backwardTarget, 0.0, 0.0, 10)) return;
+        if (!moveTo(backwardTarget, -36, 0.0, 10)) return;
 
         // 8. Strafe into park while keeping the same heading.
-        if (!moveTo(backwardTarget, -24, 0.0, 5)) return;
+        if (!moveTo(backwardTarget, -48, 0.0, 5)) return;
 
         telemetry.addLine("Path complete");
         telemetry.update();
