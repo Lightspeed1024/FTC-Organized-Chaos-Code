@@ -7,18 +7,27 @@ jobs:
   fail-restricted:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-
-      - uses: dorny/paths-filter@v4
-        id: changes
         with:
-          predicate-quantifier: 'some-with-excludes'
-          filters: |
-            restricted:
-              - '**'
-              - '!TeamCode/src/main/java/org/firstinspires/ftc/teamcode/**'
+          fetch-depth: 0
+
+      - name: Check changed files
+        id: changes
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          BAD_FILES=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -v '^TeamCode/src/main/java/org/firstinspires/ftc/teamcode/' || true)
+          if [ -n "$BAD_FILES" ]; then
+            echo "Files outside allowed folder:"
+            echo "$BAD_FILES"
+            echo "restricted=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "All changed files are inside TeamCode/src/main/java/org/firstinspires/ftc/teamcode/."
+            echo "restricted=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Post Custom Error Message
         if: steps.changes.outputs.restricted == 'true'
