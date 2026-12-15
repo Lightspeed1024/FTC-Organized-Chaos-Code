@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class MecanumDrivetrain extends Drivetrain{
     private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
@@ -92,14 +94,14 @@ public class MecanumDrivetrain extends Drivetrain{
     /**
      * A robot-relative drive method. The movements are made relative to the robot's POV. This method sets the powers for the motors to move at.
      * @param forward The power at which to drive forward, typically given by the left stick y-axis on the gamepad. Positive values drive FORWARD.
-     * @param strafe The power to move sideways, typically the x-axis of the left stick. Positive values strafe LEFT.
+     * @param strafe The power to move sideways, typically the x-axis of the left stick. Positive values strafe RIGHT.
      * @param turn The power to rotate, typically the x-axis of the right stick. Positive values turn COUNTER-CLOCKWISE.
      */
     public void drive(double forward, double strafe, double turn) {
-        frontLeftPower  = forward - strafe - turn;
-        backLeftPower   = forward + strafe - turn;
-        frontRightPower = forward + strafe + turn;
-        backRightPower  = forward - strafe + turn;
+        frontLeftPower  = forward + strafe - turn;
+        backLeftPower   = forward - strafe - turn;
+        frontRightPower = forward - strafe + turn;
+        backRightPower  = forward + strafe + turn;
 
         double highestPower = 1.0;
         double maxSpeed = 1.0;
@@ -211,11 +213,9 @@ public class MecanumDrivetrain extends Drivetrain{
      *
      * @return true if the robot reached the target before the timeout.
      */
-    public boolean driveToPosition(
+    public boolean moveToPosition(
             Pinpoint pinpoint,
-            double targetForwardInches,
-            double targetLeftInches,
-            double targetHeadingDegrees,
+            Pose2D targetPose,
             double maxDrivePower,
             double maxTurnPower,
             double timeoutSeconds) {
@@ -244,11 +244,11 @@ public class MecanumDrivetrain extends Drivetrain{
             while (opMode.opModeIsActive() && runtime.seconds() < timeoutSeconds) {
                 pinpoint.update();
 
-                double xError = targetForwardInches - pinpoint.getXInches();
-                double leftError = targetLeftInches - pinpoint.getYInches();
-                double distanceError = Math.hypot(xError, leftError);
+                double xError = targetPose.getX(DistanceUnit.INCH) - pinpoint.getXInches();
+                double yError = targetPose.getY(DistanceUnit.INCH) - pinpoint.getYInches();
+                double distanceError = Math.hypot(xError, yError);
 
-                double headingError = targetHeadingDegrees - pinpoint.getHeadingDegrees();
+                double headingError = targetPose.getHeading(AngleUnit.DEGREES) - pinpoint.getHeadingDegrees();
                 while (headingError > 180.0) headingError -= 360.0;
                 while (headingError < -180.0) headingError += 360.0;
 
@@ -258,15 +258,15 @@ public class MecanumDrivetrain extends Drivetrain{
                     break;
                 }
 
-                double fieldForward = 0.0;
-                double fieldLeft = 0.0;
+                double fieldXPower = 0.0;
+                double fieldYPower = 0.0;
                 if (distanceError > positionTolerance) {
                     double movePower = Range.clip(
                             distanceError * positionGain,
                             minimumDrivePower,
                             driveLimit);
-                    fieldForward = movePower * xError / distanceError;
-                    fieldLeft = movePower * leftError / distanceError;
+                    fieldXPower = movePower * xError / distanceError;
+                    fieldYPower = movePower * yError / distanceError;
                 }
 
                 double turnPower = 0.0;
@@ -281,18 +281,16 @@ public class MecanumDrivetrain extends Drivetrain{
                 }
 
                 driveFieldRelative(
-                        fieldForward,
-                        fieldLeft,
+                        fieldYPower,
+                        fieldXPower,
                         turnPower,
-                        pinpoint.getHeadingRadians(),
-                        0.02,
-                        true);
+                        pinpoint.getHeadingRadians());
 
                 telemetry.addData(
                         "Target Fwd / Left",
                         "%.1f / %.1f in",
-                        targetForwardInches,
-                        targetLeftInches);
+                        targetPose.getY(DistanceUnit.INCH),
+                        targetPose.getX(DistanceUnit.INCH));
                 telemetry.addData(
                         "Current Fwd / Left",
                         "%.1f / %.1f in",
@@ -356,23 +354,24 @@ public class MecanumDrivetrain extends Drivetrain{
      * Drives using the driver's field direction, corrected by the robot heading.
      * Pinpoint heading is positive COUNTER-CLOCKWISE.
      */
-    public void driveFieldRelative(
-            double fieldForward,
-            double fieldStrafe,
-            double turn,
-            double headingRadians,
-            double loopTime,
-            boolean smooth) {
+     public void driveFieldRelative(
+             double fieldForward, // +Y on Pedro field (push stick up: -gamepad1.left_stick_y)
+             double fieldRight,   // +X on Pedro field (push stick right: gamepad1.left_stick_x)
+             double turn,
+             double headingRadians) {
 
-        double robotForward =
-                fieldForward * Math.cos(headingRadians)
-                        + fieldStrafe * Math.sin(headingRadians);
-        double robotStrafe =
-                -fieldForward * Math.sin(headingRadians)
-                        + fieldStrafe * Math.cos(headingRadians);
+         // Robot +X (forward)
+         double robotForward =
+                 fieldRight * Math.cos(headingRadians)
+                         + fieldForward * Math.sin(headingRadians);
 
-        drive(robotForward, robotStrafe, turn);
-    }
+         // Robot -Y (strafe right)
+         double robotRight =
+                 fieldRight * Math.sin(headingRadians)
+                         - fieldForward * Math.cos(headingRadians);
+
+         drive(robotForward, robotRight, turn);
+     }
 
     public double getYaw() {
         return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
