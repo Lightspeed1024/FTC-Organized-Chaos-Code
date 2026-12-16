@@ -62,7 +62,10 @@ public class Pinpoint {
         pinpoint.recalibrateIMU();
     }
 
-    public void setStartingPose(Pose2D startPose) {
-        pinpoint.setPosition(startPose);
+    public void setStartingPose(double startXInches, double startYInches, double startHeadingDegrees) {
+        pinpoint.setPosition(new Pose2D(
+                DistanceUnit.INCH, startXInches, startYInches,
+                AngleUnit.DEGREES, startHeadingDegrees
+        ));
     }
 }
