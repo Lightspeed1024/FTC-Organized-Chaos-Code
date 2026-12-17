@@ -19,6 +19,8 @@ public class AutonomousActions {
     private static final double SHOOTER_TARGET_RPM = 2400.0;
     private static final double SHOOTER_READY_RPM = 2160.0;
     private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
+    private static final long INTAKE_COLLECTION_TIME_MILLISECONDS = 3000;
+
 
 
     public void init(LinearOpMode linearOpMode, MecanumDrivetrain mecanumDrivetrain, Intake intakeParameter, PollenShooter pollenShooter) {

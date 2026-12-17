@@ -66,6 +66,8 @@ public class MecanumTeleOp extends LinearOpMode {
 
             if (isShooterOn) {
                 shooter.setRPM(SHOOTER_TARGET_RPM);
+            } else if (gamepad2.dpad_down){
+                shooter.setRPM(-1000);
             } else {
                 shooter.stop();
             }
