@@ -91,15 +91,15 @@ public class MecanumDrivetrain extends Drivetrain{
 
     /**
      * A robot-relative drive method. The movements are made relative to the robot's POV. This method sets the powers for the motors to move at.
-     * @param forward The power at which to drive forward, typically given by the left stick y-axis on the gamepad.
-     * @param strafe The power to move sideways, typically the x-axis of the left stick.
-     * @param turn The power to rotate, typically the x-axis of the right stick.
+     * @param forward The power at which to drive forward, typically given by the left stick y-axis on the gamepad. Positive values drive FORWARD.
+     * @param strafe The power to move sideways, typically the x-axis of the left stick. Positive values strafe LEFT.
+     * @param turn The power to rotate, typically the x-axis of the right stick. Positive values turn COUNTER-CLOCKWISE.
      */
     public void drive(double forward, double strafe, double turn) {
-        double frontLeftPower = forward + strafe + turn;
-        double backLeftPower = forward - strafe + turn;
-        double frontRightPower = forward - strafe - turn;
-        double backRightPower = forward + strafe - turn;
+        frontLeftPower  = forward - strafe - turn;
+        backLeftPower   = forward + strafe - turn;
+        frontRightPower = forward + strafe + turn;
+        backRightPower  = forward - strafe + turn;
 
         double highestPower = 1.0;
         double maxSpeed = 1.0;
@@ -202,10 +202,119 @@ public class MecanumDrivetrain extends Drivetrain{
             frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
     }
+
+
+    /**
+     * Uses Pinpoint feedback to drive to a position measured from the pose
+     * recorded when Odometry was initialized. Positive strafe is robot-left
+     * from the starting direction. Positive heading turns counter-clockwise.
+     *
+     * @return true if the robot reached the target before the timeout.
+     */
+    public boolean driveToPosition(
+            Pinpoint pinpoint,
+            double targetForwardInches,
+            double targetLeftInches,
+            double targetHeadingDegrees,
+            double maxDrivePower,
+            double maxTurnPower,
+            double timeoutSeconds) {
+
+        double driveLimit = Range.clip(Math.abs(maxDrivePower), 0.0, 1.0);
+        double turnLimit = Range.clip(Math.abs(maxTurnPower), 0.0, 1.0);
+        if (!opMode.opModeIsActive()
+                || driveLimit == 0.0
+                || turnLimit == 0.0
+                || timeoutSeconds <= 0.0) {
+            stop();
+            return false;
+        }
+
+        final double positionTolerance = 1.0; // inches
+        final double headingTolerance = 3.0; // degrees
+        final double minimumDrivePower = Math.min(0.10, driveLimit);
+        final double minimumTurnPower = Math.min(0.10, turnLimit);
+        final double positionGain = 0.07; // power per inch of position error
+        final double headingGain = 0.015; // power per degree of heading error
+
+        boolean reachedTarget = false;
+        runtime.reset();
+
+        try {
+            while (opMode.opModeIsActive() && runtime.seconds() < timeoutSeconds) {
+                pinpoint.update();
+
+                double xError = targetForwardInches - pinpoint.getXInches();
+                double leftError = targetLeftInches - pinpoint.getYInches();
+                double distanceError = Math.hypot(xError, leftError);
+
+                double headingError = targetHeadingDegrees - pinpoint.getHeadingDegrees();
+                while (headingError > 180.0) headingError -= 360.0;
+                while (headingError < -180.0) headingError += 360.0;
+
+                if (distanceError <= positionTolerance
+                        && Math.abs(headingError) <= headingTolerance) {
+                    reachedTarget = true;
+                    break;
+                }
+
+                double fieldForward = 0.0;
+                double fieldLeft = 0.0;
+                if (distanceError > positionTolerance) {
+                    double movePower = Range.clip(
+                            distanceError * positionGain,
+                            minimumDrivePower,
+                            driveLimit);
+                    fieldForward = movePower * xError / distanceError;
+                    fieldLeft = movePower * leftError / distanceError;
+                }
+
+                double turnPower = 0.0;
+                if (Math.abs(headingError) > headingTolerance) {
+                    turnPower = Range.clip(
+                            headingError * headingGain,
+                            -turnLimit,
+                            turnLimit);
+                    if (Math.abs(turnPower) < minimumTurnPower) {
+                        turnPower = Math.copySign(minimumTurnPower, headingError);
+                    }
+                }
+
+                driveFieldRelative(
+                        fieldForward,
+                        fieldLeft,
+                        turnPower,
+                        pinpoint.getHeadingRadians(),
+                        0.02,
+                        true);
+
+                telemetry.addData(
+                        "Target Fwd / Left",
+                        "%.1f / %.1f in",
+                        targetForwardInches,
+                        targetLeftInches);
+                telemetry.addData(
+                        "Current Fwd / Left",
+                        "%.1f / %.1f in",
+                        pinpoint.getXInches(),
+                        pinpoint.getYInches());
+                telemetry.addData(
+                        "Position Error", "%.1f in", distanceError);
+                telemetry.addData(
+                        "Heading Error", "%.1f deg", headingError);
+                telemetry.update();
+                opMode.idle();
+            }
+        } finally {
+            stop();
+        }
+
+        return reachedTarget;
+    }
     
     /**
      * Turns using the calibrated encoder distance. Positive degrees turn
-     * clockwise; negative degrees turn counterclockwise.
+     * COUNTER-CLOCKWISE.
      */
     public void turnDegrees(double speed, double degrees, double timeoutSeconds) {
         driveInches(speed, 0.0, 0.0, degrees, timeoutSeconds);
@@ -243,22 +352,26 @@ public class MecanumDrivetrain extends Drivetrain{
         backRightPower = br;
     }
 
-    /**
-     * A field-oriented version of driving, where forwards and sideways movement is relative to the driver's POV.
-     * @param forward The power at which to drive forward, typically given by the left stick y-axis on the gamepad.
-     * @param strafe The power to move sideways, typically the x-axis of the left stick.
-     * @param turn The power to rotate at, typically the x-axis of the right stick.
+     /**
+     * Drives using the driver's field direction, corrected by the robot heading.
+     * Pinpoint heading is positive COUNTER-CLOCKWISE.
      */
-    public void driveFieldRelative(double forward, double strafe, double turn, double loopTime, boolean smooth) {
-        double theta = Math.atan2(forward, strafe);
-        double speed = Math.hypot(strafe, forward);
+    public void driveFieldRelative(
+            double fieldForward,
+            double fieldStrafe,
+            double turn,
+            double headingRadians,
+            double loopTime,
+            boolean smooth) {
 
-        double robotTheta = AngleUnit.normalizeRadians(theta - imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
+        double robotForward =
+                fieldForward * Math.cos(headingRadians)
+                        + fieldStrafe * Math.sin(headingRadians);
+        double robotStrafe =
+                -fieldForward * Math.sin(headingRadians)
+                        + fieldStrafe * Math.cos(headingRadians);
 
-        double newForward = speed * Math.sin(robotTheta);
-        double newStrafe = speed * Math.cos(robotTheta);
-
-        this.drive(newForward, newStrafe, turn);
+        drive(robotForward, robotStrafe, turn);
     }
 
     public double getYaw() {
