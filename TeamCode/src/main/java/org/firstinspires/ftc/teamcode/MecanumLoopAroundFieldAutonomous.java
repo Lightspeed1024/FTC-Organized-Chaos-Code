@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
 
+@Disabled
 @Autonomous(name = "Mecanum Loop Around Field")
 public class MecanumLoopAroundFieldAutonomous extends LinearOpMode {
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();

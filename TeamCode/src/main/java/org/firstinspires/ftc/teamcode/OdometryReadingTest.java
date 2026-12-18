@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 
+@Disabled
 @Autonomous
 public class OdometryReadingTest extends LinearOpMode {
     Pinpoint pinpoint = new Pinpoint();
