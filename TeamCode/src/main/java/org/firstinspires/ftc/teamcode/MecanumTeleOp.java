@@ -72,6 +72,7 @@ public class MecanumTeleOp extends LinearOpMode {
                 shooter.stop();
             }
 
+            telemetry.addData("Shooter RPM", shooter.getRPM());
             telemetry.addData(
                     "Drive Command",
                     "Forward: %.2f  Strafe: %.2f  Turn: %.2f",
