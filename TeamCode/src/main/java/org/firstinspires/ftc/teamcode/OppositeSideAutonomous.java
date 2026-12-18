@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
@@ -8,6 +9,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
 import org.firstinspires.ftc.teamcode.utilities.AutonomousActions;
 
+@Autonomous
 public class OppositeSideAutonomous extends LinearOpMode {
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
@@ -41,6 +43,7 @@ public class OppositeSideAutonomous extends LinearOpMode {
         pinpoint.init(hardwareMap);
         intake.init(hardwareMap);
         shooter.init(hardwareMap);
+        actions.init(this, drivetrain, intake, shooter, pinpoint);
 
         telemetry.addLine("Shooting position autonomous ready");
         telemetry.addLine("Keep the robot still until you press Start");
@@ -55,6 +58,9 @@ public class OppositeSideAutonomous extends LinearOpMode {
             return;
         }
 
+        // wait for hive to tip
+        sleep(15000);
+
         // Spin up the shooter before starting the intake, so the first ball
         // does not reach the shooter before the flywheel is ready.
         shooter.setRPM(SHOOTER_TARGET_RPM);
@@ -65,19 +71,25 @@ public class OppositeSideAutonomous extends LinearOpMode {
 
         // Keep the intake running for the whole path. The final cleanup stops it.
         intake.spinIntake(INTAKE_POWER);
+        try {
+            runPath();
+        } finally {
+            intake.spinIntake(0.0);
+            shooter.stop();
+            drivetrain.stop();
+        }
     }
 
     private void runPath() throws InterruptedException {
 
-        // wait for hive to tip
-        sleep(15000);
         // Move 3 inches backward, then shoot up to four game pieces.
         actions.moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0, 3);
         // 1. Shoot up to four game pieces.
         actions.shootVolley();
 
+        actions.moveTo(-9, 0, 0, 3);
         // park
-        actions.moveTo(18, 48, 0, 5);
+        actions.moveTo(-18, 48, 0, 5);
 
         telemetry.addLine("Path complete");
         telemetry.update();
