@@ -51,7 +51,7 @@ public class AutonomousActions {
         pinpoint = pinpointParameter;
     }
 
-    private boolean runIntake() throws InterruptedException {
+    public boolean runIntake() throws InterruptedException {
         telemetry.addLine("Intake collecting balls");
         telemetry.update();
         opMode.sleep(INTAKE_COLLECTION_TIME_MILLISECONDS);
@@ -84,7 +84,7 @@ public class AutonomousActions {
         return true;
     }
 
-    private boolean shootVolley() throws InterruptedException {
+    public boolean shootVolley() throws InterruptedException {
         shooter.setRPM(SHOOTER_TARGET_RPM);
         try {
             for (int ballNumber = 1;
@@ -138,7 +138,7 @@ public class AutonomousActions {
         return opMode.opModeIsActive();
     }
 
-    private boolean moveTo(
+    public boolean moveTo(
             double forwardInches,
             double leftInches,
             double headingDegrees,
