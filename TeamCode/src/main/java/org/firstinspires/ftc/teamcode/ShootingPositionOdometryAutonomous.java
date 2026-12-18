@@ -1,13 +1,16 @@
 package org.firstinspires.ftc.teamcode;
 
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
 
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Pinpoint;
 import org.firstinspires.ftc.teamcode.mechanisms.PollenShooter;
+
 
 @Autonomous(name = "Shooting Position Autonomous (Odometry)")
 public class ShootingPositionOdometryAutonomous extends LinearOpMode {
@@ -30,10 +33,12 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
     private static final long BETWEEN_BALLS_PAUSE_MILLISECONDS = 250;
     private static final long FOURTH_BALL_EXTRA_TIME_MILLISECONDS = 1000;
 
+
     private final MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     private final Pinpoint pinpoint = new Pinpoint();
     private final Intake intake = new Intake();
     private final PollenShooter shooter = new PollenShooter();
+
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -42,11 +47,14 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         intake.init(hardwareMap);
         shooter.init(hardwareMap);
 
+
         telemetry.addLine("Shooting position autonomous ready");
         telemetry.addLine("Keep the robot still until you press Start");
         telemetry.update();
 
+
         waitForStart();
+
 
         if (!opModeIsActive()) {
             drivetrain.stop();
@@ -55,6 +63,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return;
         }
 
+
         // Spin up the shooter before starting the intake, so the first ball
         // does not reach the shooter before the flywheel is ready.
         shooter.setRPM(SHOOTER_TARGET_RPM);
@@ -62,6 +71,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             shooter.stop();
             return;
         }
+
 
         // Keep the intake running for the whole path. The final cleanup stops it.
         intake.spinIntake(INTAKE_POWER);
@@ -74,11 +84,13 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         }
     }
 
+
     private void runPath() throws InterruptedException {
         // Move 3 inches backward, then shoot up to four game pieces.
         if (!moveTo(START_BACK_FROM_WALL_INCHES, 0.0, 0.0, 3)) return;
         // 1. Shoot up to four game pieces.
         if (!shootVolley()) return;
+
 
         // 2. Strafe right 48 inches. Positive left-coordinate values mean left,
         // so right is negative.
@@ -87,18 +99,22 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 -STRAFE_RIGHT_INCHES,
                 0.0, 10)) return;
 
+
         // 3. Move forward 3 inches to get closer to the balls.
         double intakeForwardTarget =
                 START_BACK_FROM_WALL_INCHES + FORWARD_BEFORE_INTAKING_INCHES;
         moveTo(intakeForwardTarget, -STRAFE_RIGHT_INCHES, 0.0, 3);
 
+
         // 4. Run the intake for 3 seconds to collect the balls.
         if (!runIntake()) return;
+
 
         // Back up 4 inches after intaking.
         double intakeReturnTarget =
                 intakeForwardTarget - BACKWARD_AFTER_INTAKING_INCHES;
         if (!moveTo(intakeReturnTarget, -STRAFE_RIGHT_INCHES, 0.0, 3)) return;
+
 
         // 5. Strafe left 48 inches to return to the center line.
         if (!moveTo(
@@ -106,22 +122,28 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 0,
                 0.0, 10)) return;
 
+
         // 6. Shoot immediately after strafing left.
         if (!shootVolley()) return;
 
+
         if (!moveTo(intakeReturnTarget, -36, 0,3)) return;
+
 
         // 7. Drive backward 108 inches from the current position.
         double backwardTarget = intakeReturnTarget - BACKWARD_INCHES;
         if (!moveTo(backwardTarget, -36, 0.0, 10)) return;
 
+
         // 8. Strafe into park while keeping the same heading.
         if (!moveTo(backwardTarget, -48, 0.0, 5)) return;
+
 
         telemetry.addLine("Path complete");
         telemetry.update();
         sleep(1000);
     }
+
 
     private boolean moveTo(
             double forwardInches,
@@ -137,14 +159,17 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                 TURN_POWER,
                 timeoutSeconds);
 
+
         if (!reachedTarget && opModeIsActive()) {
             telemetry.addLine("Move timed out. Autonomous stopped.");
             telemetry.update();
             drivetrain.stop();
         }
 
+  
         return reachedTarget;
     }
+
 
     private boolean runIntake() throws InterruptedException {
         telemetry.addLine("Intake collecting balls");
@@ -153,9 +178,11 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
         return opModeIsActive();
     }
 
+
     private boolean waitForShooterReady() {
         ElapsedTime spinupTimer = new ElapsedTime();
         spinupTimer.reset();
+
 
         while (opModeIsActive()
                 && shooter.getRPM() < SHOOTER_READY_RPM
@@ -169,6 +196,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             idle();
         }
 
+
         if (!opModeIsActive() || shooter.getRPM() < SHOOTER_READY_RPM) {
             telemetry.addLine("Shooter did not reach speed. Autonomous stopped.");
             telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
@@ -176,22 +204,25 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             return false;
         }
 
+
         return true;
     }
+
 
     private boolean shootVolley() throws InterruptedException {
         shooter.setRPM(SHOOTER_TARGET_RPM);
         try {
             for (int ballNumber = 1;
-                    ballNumber <= BALLS_PER_VOLLEY;
-                    ballNumber++) {
+                 ballNumber <= BALLS_PER_VOLLEY;
+                 ballNumber++) {
                 ElapsedTime spinupTimer = new ElapsedTime();
                 spinupTimer.reset();
+
 
                 while (opModeIsActive()
                         && shooter.getRPM() < SHOOTER_READY_RPM
                         && spinupTimer.seconds()
-                                < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
+                        < SHOOTER_SPINUP_TIMEOUT_SECONDS) {
                     telemetry.addData(
                             "Shooter",
                             "Spinning up: %.0f RPM",
@@ -200,6 +231,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                     telemetry.update();
                     idle();
                 }
+
 
                 if (!opModeIsActive()
                         || shooter.getRPM() < SHOOTER_READY_RPM) {
@@ -210,6 +242,7 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                     return false;
                 }
 
+
                 telemetry.addData(
                         "Feeding ball",
                         "%d of %d",
@@ -217,7 +250,9 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
                         BALLS_PER_VOLLEY);
                 telemetry.update();
 
+
                 sleep(FEED_TIME_MILLISECONDS);
+
 
                 if (ballNumber < BALLS_PER_VOLLEY) {
                     sleep(BETWEEN_BALLS_PAUSE_MILLISECONDS);
@@ -230,6 +265,8 @@ public class ShootingPositionOdometryAutonomous extends LinearOpMode {
             shooter.stop();
         }
 
+
         return opModeIsActive();
     }
 }
+
