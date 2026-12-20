@@ -14,7 +14,7 @@ public class Arm {
     private static final double POSITION_AT_0 = 0.40;
     private static final double POSITION_AT_90 = 0.60;
     private static final double DEGREES_PER_SECOND = 45.0;
-    private static final double START_DEGREES = 45.0;
+    private static final double START_DEGREES = 0.0;
 
     private Servo servo;
     private final ElapsedTime timer = new ElapsedTime();
