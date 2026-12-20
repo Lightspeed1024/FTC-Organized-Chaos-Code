@@ -35,7 +35,7 @@ public class Arm {
     }
 
     public void setTargetDegrees(double degrees) {
-        targetAngle = Range.clip(degrees, 0.0, 90.0);
+        targetAngle = Range.clip(degrees, -135.0, 0.0);
     }
 
     /** Call once per TeleOp loop to move gradually toward the target. */
