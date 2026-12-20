@@ -7,26 +7,28 @@ import org.firstinspires.ftc.teamcode.mechanisms.Arm;
 
 @TeleOp(name = "Arm Angle Presets")
 public class ArmTeleOp extends LinearOpMode {
+
     private final Arm arm = new Arm();
 
     @Override
     public void runOpMode() throws InterruptedException {
         arm.init(hardwareMap);
-        telemetry.addLine("Gamepad 2: A = 0, X = 30, B = 60, Y = 90 degrees");
-        telemetry.update();
+
         waitForStart();
+
         if (isStopRequested()) return;
 
         arm.start();
+
         while (opModeIsActive()) {
-            if (gamepad2.a) arm.setTargetDegrees(0.0);
-            else if (gamepad2.x) arm.setTargetDegrees(30.0);
-            else if (gamepad2.b) arm.setTargetDegrees(60.0);
-            else if (gamepad2.y) arm.setTargetDegrees(90.0);
+            if (gamepad2.a) arm.setTargetDegrees(0);
+            else if (gamepad2.x) arm.setTargetDegrees(30);
+            else if (gamepad2.b) arm.setTargetDegrees(60);
+            else if (gamepad2.y) arm.setTargetDegrees(90);
 
             arm.update();
-            telemetry.addData("Target angle", "%.0f deg", arm.getTargetDegrees());
-            telemetry.addData("Commanded angle", "%.1f deg", arm.getCommandedDegrees());
+
+            telemetry.addData("Target", arm.getTargetDegrees());
             telemetry.update();
             idle();
         }
