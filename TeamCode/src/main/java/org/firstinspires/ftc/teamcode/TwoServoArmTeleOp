@@ -6,24 +6,23 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-@TeleOp(name = "Two Arms Together")
+@TeleOp(name = "Two Arms Angle Presets")
 public class TwoServoArmTeleOp extends LinearOpMode {
-    // Match these names to the robot configuration.
     private static final String LEFT_NAME = "leftArm";
     private static final String RIGHT_NAME = "rightArm";
 
-    // Change each direction to match how its servo is mounted.
+    // Change directions to match how the servos are mounted.
     private static final Servo.Direction LEFT_DIRECTION = Servo.Direction.FORWARD;
     private static final Servo.Direction RIGHT_DIRECTION = Servo.Direction.REVERSE;
 
-    // Tune these endpoints so both arms reach matching heights.
-    private static final double LEFT_MIN = 0.40;
-    private static final double LEFT_MAX = 0.60;
-    private static final double RIGHT_MIN = 0.40;
-    private static final double RIGHT_MAX = 0.60;
-    private static final double START_LEVEL = 0.50;
-    private static final double LEVEL_PER_SECOND = 1.0;
-    private static final double DEAD_ZONE = 0.08;
+    // Calibrate these positions to the arm's 0 and 90 degree heights.
+    private static final double LEFT_AT_0 = 0.40;
+    private static final double LEFT_AT_90 = 0.60;
+    private static final double RIGHT_AT_0 = 0.40;
+    private static final double RIGHT_AT_90 = 0.60;
+
+    private static final double START_DEGREES = 45.0;
+    private static final double DEGREES_PER_SECOND = 45.0;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -32,31 +31,34 @@ public class TwoServoArmTeleOp extends LinearOpMode {
         leftArm.setDirection(LEFT_DIRECTION);
         rightArm.setDirection(RIGHT_DIRECTION);
 
-        double level = START_LEVEL;
-        telemetry.addLine("Gamepad 2 left stick up/down: both arms");
+        double angle = START_DEGREES;
+        double targetAngle = START_DEGREES;
+        telemetry.addLine("Gamepad 2: A = 0, X = 30, B = 60, Y = 90 degrees");
         telemetry.update();
         waitForStart();
         if (isStopRequested()) return;
 
-        // One shared level controls both servos, with separate endpoints.
-        leftArm.setPosition(LEFT_MIN + level * (LEFT_MAX - LEFT_MIN));
-        rightArm.setPosition(RIGHT_MIN + level * (RIGHT_MAX - RIGHT_MIN));
         ElapsedTime timer = new ElapsedTime();
         timer.reset();
-
         while (opModeIsActive()) {
             double dt = Math.min(timer.seconds(), 0.05);
             timer.reset();
-            double input = -gamepad2.left_stick_y;
-            if (Math.abs(input) < DEAD_ZONE) input = 0.0;
-            level = Range.clip(level + input * LEVEL_PER_SECOND * dt, 0.0, 1.0);
 
-            double leftPosition = LEFT_MIN + level * (LEFT_MAX - LEFT_MIN);
-            double rightPosition = RIGHT_MIN + level * (RIGHT_MAX - RIGHT_MIN);
-            leftArm.setPosition(leftPosition);
-            rightArm.setPosition(rightPosition);
-            telemetry.addData("Left arm", "%.3f", leftPosition);
-            telemetry.addData("Right arm", "%.3f", rightPosition);
+            // Press a button to choose a shared arm angle.
+            if (gamepad2.a) targetAngle = 0.0;
+            else if (gamepad2.x) targetAngle = 30.0;
+            else if (gamepad2.b) targetAngle = 60.0;
+            else if (gamepad2.y) targetAngle = 90.0;
+
+            // Move the commanded angle gradually toward the target.
+            double step = DEGREES_PER_SECOND * dt;
+            angle += Range.clip(targetAngle - angle, -step, step);
+            double level = angle / 90.0;
+            leftArm.setPosition(LEFT_AT_0 + level * (LEFT_AT_90 - LEFT_AT_0));
+            rightArm.setPosition(RIGHT_AT_0 + level * (RIGHT_AT_90 - RIGHT_AT_0));
+
+            telemetry.addData("Target angle", "%.0f deg", targetAngle);
+            telemetry.addData("Commanded angle", "%.1f deg", angle);
             telemetry.update();
             idle();
         }
