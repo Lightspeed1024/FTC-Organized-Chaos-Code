@@ -2,55 +2,31 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
+
+import org.firstinspires.ftc.teamcode.mechanisms.Arm;
 
 @TeleOp(name = "Arm Angle Presets")
 public class ArmTeleOp extends LinearOpMode {
-    // Match the servo name in the robot configuration.
-    private static final String ARM_NAME = "arm";
-    private static final Servo.Direction ARM_DIRECTION = Servo.Direction.FORWARD;
-
-    // Calibrate these to the arm's actual 0 and 90 degree positions.
-    // Servo positions range from 0.0 to 1.0.
-    private static final double ARM_AT_0 = 0.40;
-    private static final double ARM_AT_90 = 0.60;
-    private static final double START_DEGREES = 45.0;
-    private static final double DEGREES_PER_SECOND = 45.0;
+    private final Arm arm = new Arm();
 
     @Override
     public void runOpMode() throws InterruptedException {
-        Servo arm = hardwareMap.get(Servo.class, ARM_NAME);
-        arm.setDirection(ARM_DIRECTION);
-
-        double angle = START_DEGREES;
-        double targetAngle = START_DEGREES;
+        arm.init(hardwareMap);
         telemetry.addLine("Gamepad 2: A = 0, X = 30, B = 60, Y = 90 degrees");
         telemetry.update();
         waitForStart();
         if (isStopRequested()) return;
 
-        ElapsedTime timer = new ElapsedTime();
-        timer.reset();
+        arm.start();
         while (opModeIsActive()) {
-            double dt = Math.min(timer.seconds(), 0.05);
-            timer.reset();
+            if (gamepad2.a) arm.setTargetDegrees(0.0);
+            else if (gamepad2.x) arm.setTargetDegrees(30.0);
+            else if (gamepad2.b) arm.setTargetDegrees(60.0);
+            else if (gamepad2.y) arm.setTargetDegrees(90.0);
 
-            if (gamepad2.a) targetAngle = 0.0;
-            else if (gamepad2.x) targetAngle = 30.0;
-            else if (gamepad2.b) targetAngle = 60.0;
-            else if (gamepad2.y) targetAngle = 90.0;
-
-            // Move the commanded angle gradually toward the preset.
-            double step = DEGREES_PER_SECOND * dt;
-            angle += Range.clip(targetAngle - angle, -step, step);
-            double position = ARM_AT_0 + (angle / 90.0) * (ARM_AT_90 - ARM_AT_0);
-            arm.setPosition(position);
-
-            telemetry.addData("Target angle", "%.0f deg", targetAngle);
-            telemetry.addData("Commanded angle", "%.1f deg", angle);
-            telemetry.addData("Servo position", "%.3f", position);
+            arm.update();
+            telemetry.addData("Target angle", "%.0f deg", arm.getTargetDegrees());
+            telemetry.addData("Commanded angle", "%.1f deg", arm.getCommandedDegrees());
             telemetry.update();
             idle();
         }
