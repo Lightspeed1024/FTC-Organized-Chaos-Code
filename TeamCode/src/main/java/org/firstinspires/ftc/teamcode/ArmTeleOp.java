@@ -22,9 +22,9 @@ public class ArmTeleOp extends LinearOpMode {
 
         while (opModeIsActive()) {
             if (gamepad2.a) arm.setTargetDegrees(0);
-            else if (gamepad2.x) arm.setTargetDegrees(-100);
-            else if (gamepad2.b) arm.setTargetDegrees(-150);
-            else if (gamepad2.y) arm.setTargetDegrees(-225);
+            else if (gamepad2.x) arm.setTargetDegrees(-120);
+            else if (gamepad2.b) arm.setTargetDegrees(-180);
+            else if (gamepad2.y) arm.setTargetDegrees(-280);
 
             arm.update();
 
