@@ -5,16 +5,19 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-/** Controls one positional servo for the arm. */
+/** Controls one positional servo. Angles use the original arm scale. */
 public class Arm {
     private static final String SERVO_NAME = "arm";
     private static final Servo.Direction DIRECTION = Servo.Direction.FORWARD;
 
-    // Adjust these to match the arm's actual 0 and 90 degree positions.
-    private static final double POSITION_AT_0 = 0.40;
-    private static final double POSITION_AT_90 = 0.60;
-    private static final double DEGREES_PER_SECOND = 45.0;
     private static final double START_DEGREES = -90.0;
+    private static final double MIN_DEGREES = -135.0;
+    private static final double MAX_DEGREES = 0.0;
+    private static final double DEGREES_PER_SECOND = 45.0;
+
+    // Conversion from the screenshot assumes 270 degrees of servo travel.
+    private static final double SERVO_TRAVEL_DEGREES = 270.0;
+    private static final double OFFSET_DEGREES = 90.0;
 
     private Servo servo;
     private final ElapsedTime timer = new ElapsedTime();
@@ -26,7 +29,7 @@ public class Arm {
         servo.setDirection(DIRECTION);
     }
 
-    /** Call after Start. Sends the initial position to the servo. */
+    /** Call after Start. The original starting angle is -90 degrees. */
     public void start() {
         angle = START_DEGREES;
         targetAngle = START_DEGREES;
@@ -34,11 +37,17 @@ public class Arm {
         timer.reset();
     }
 
+    /** Set the target on the original scale (-135 to 0 degrees). */
     public void setTargetDegrees(double degrees) {
-        targetAngle = Range.clip(degrees, -280.0, 0.0);
+        targetAngle = Range.clip(degrees, MIN_DEGREES, MAX_DEGREES);
     }
 
-    /** Call once per TeleOp loop to move gradually toward the target. */
+    /** Screenshot scale: 0 means original -90; 90 means original 0. */
+    public void setServoAngle(double degrees) {
+        setTargetDegrees(degrees - OFFSET_DEGREES);
+    }
+
+    /** Call once per loop to move gradually toward the target. */
     public void update() {
         double dt = Math.min(timer.seconds(), 0.05);
         timer.reset();
@@ -47,16 +56,20 @@ public class Arm {
         servo.setPosition(positionFor(angle));
     }
 
-    private double positionFor(double degrees) {
-        return POSITION_AT_0 + (degrees / 90.0) * (POSITION_AT_90 - POSITION_AT_0);
+    private double positionFor(double originalAngle) {
+        return Range.clip((originalAngle + 135.0) / SERVO_TRAVEL_DEGREES, 0.0, 1.0);
     }
 
-    // These are commanded angles, not sensor measurements.
+    /** Commanded angle, not a sensor reading. */
     public double getCommandedDegrees() {
         return angle;
     }
 
     public double getTargetDegrees() {
         return targetAngle;
+    }
+
+    public double getTargetServoAngle() {
+        return targetAngle + OFFSET_DEGREES;
     }
 }
