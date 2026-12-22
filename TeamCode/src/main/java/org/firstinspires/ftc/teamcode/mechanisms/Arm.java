@@ -10,7 +10,7 @@ public class Arm {
     private static final String SERVO_NAME = "arm";
     private static final Servo.Direction DIRECTION = Servo.Direction.FORWARD;
     private static final double START_DEGREES = -90.0;
-    private static final double MIN_DEGREES = -220.0;
+    private static final double MIN_DEGREES = -300.0;
     private static final double MAX_DEGREES = -90.0;
     private static final double DEGREES_PER_SECOND = 45.0;
 
