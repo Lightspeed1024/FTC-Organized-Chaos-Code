@@ -13,17 +13,17 @@ public class ArmTeleOp extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         arm.init(hardwareMap);
         telemetry.addLine("Start: -90 degrees");
-        telemetry.addLine("Gamepad 2: A = -135, X = -120, B = -160, Y = -90");
+        telemetry.addLine("Gamepad 2: A = -90, X = -170, B = -200, Y = -220");
         telemetry.update();
         waitForStart();
         if (isStopRequested()) return;
 
         arm.start();
         while (opModeIsActive()) {
-            if (gamepad2.a) arm.setTargetDegrees(-135.0);
-            else if (gamepad2.x) arm.setTargetDegrees(-120.0);
-            else if (gamepad2.b) arm.setTargetDegrees(-160.0);
-            else if (gamepad2.y) arm.setTargetDegrees(-90.0);
+            if (gamepad2.a) arm.setTargetDegrees(-90.0);
+            else if (gamepad2.x) arm.setTargetDegrees(-170.0);
+            else if (gamepad2.b) arm.setTargetDegrees(-200.0);
+            else if (gamepad2.y) arm.setTargetDegrees(-220.0);
 
             arm.update();
             telemetry.addData("Target angle", "%.0f deg", arm.getTargetDegrees());
