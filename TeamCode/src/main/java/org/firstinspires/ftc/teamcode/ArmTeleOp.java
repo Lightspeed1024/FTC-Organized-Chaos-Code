@@ -12,8 +12,8 @@ public class ArmTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         arm.init(hardwareMap);
-        telemetry.addLine("Start: -90 degrees");
-        telemetry.addLine("Gamepad 2: A=-90, X=-170, B=-200, Y=-260");
+        telemetry.addLine("Arm stays put until a button is pressed.");
+        telemetry.addLine("Gamepad 2: A = 0 degrees, B = 120 degrees.");
         telemetry.update();
 
         waitForStart();
@@ -21,14 +21,11 @@ public class ArmTeleOp extends LinearOpMode {
 
         arm.start();
         while (opModeIsActive()) {
-            if (gamepad2.a) arm.setTargetDegrees(-90.0);
-            else if (gamepad2.x) arm.setTargetDegrees(-170.0);
-            else if (gamepad2.b) arm.setTargetDegrees(-200.0);
-            else if (gamepad2.y) arm.setTargetDegrees(-260.0);
+            if (gamepad2.a) arm.setTargetDegrees(0.0);
+            else if (gamepad2.b) arm.setTargetDegrees(120.0);
 
             arm.update();
             telemetry.addData("Target angle", "%.0f deg", arm.getTargetDegrees());
-            telemetry.addData("Commanded angle", "%.1f deg", arm.getCommandedDegrees());
             telemetry.update();
             idle();
         }
