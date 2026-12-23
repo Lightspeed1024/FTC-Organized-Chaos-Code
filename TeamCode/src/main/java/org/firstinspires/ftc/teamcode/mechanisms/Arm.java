@@ -5,63 +5,57 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-/** Controls one positional servo using the arm's angle scale. */
+/** Controls the arm servo. Angles are commanded targets, not sensor readings. */
 public class Arm {
     private static final String SERVO_NAME = "arm";
     private static final Servo.Direction DIRECTION = Servo.Direction.FORWARD;
-    private static final double START_DEGREES = -90.0;
-    private static final double MIN_DEGREES = -260.0;
-    private static final double MAX_DEGREES = -90.0;
     private static final double DEGREES_PER_SECOND = 45.0;
 
-    // Example positions. Adjust these for your actual arm and servo.
-    // This example assumes 270 degrees of servo travel.
-    private static final double POSITION_AT_NEG_90 = 0.65;
-    private static final double POSITION_AT_NEG_260 = 0.65 - 170.0 / 270.0;
+    // Example servo positions: adjust these for your actual arm.
+    // The example moves toward a lower servo position for positive angles.
+    private static final double POSITION_AT_0 = 0.65;
+    private static final double POSITION_AT_120 = 0.65 - 120.0 / 270.0;
 
     private Servo servo;
     private final ElapsedTime timer = new ElapsedTime();
-    private double angle = START_DEGREES;
-    private double targetAngle = START_DEGREES;
+    private double angle = 0.0;
+    private double targetAngle = 0.0;
+    private boolean hasTarget = false;
 
     public void init(HardwareMap hardwareMap) {
         servo = hardwareMap.get(Servo.class, SERVO_NAME);
         servo.setDirection(DIRECTION);
     }
 
-    /** Call after Start to command the starting pose. */
+    /** Reset the software reference without sending a servo position. */
     public void start() {
-        angle = START_DEGREES;
-        targetAngle = START_DEGREES;
-        servo.setPosition(positionFor(angle));
+        angle = 0.0;
+        targetAngle = 0.0;
+        hasTarget = false;
         timer.reset();
     }
 
     public void setTargetDegrees(double degrees) {
-        targetAngle = Range.clip(degrees, MIN_DEGREES, MAX_DEGREES);
+        targetAngle = Range.clip(degrees, 0.0, 120.0);
+        hasTarget = true;
     }
 
-    /** Old offset scale: 0 means -90 degrees on the arm scale. */
     public void setServoAngle(double degrees) {
-        setTargetDegrees(degrees - 90.0);
+        setTargetDegrees(degrees);
     }
 
-    /** Call once per loop to move gradually toward the target. */
+    /** No servo command is sent until a target is requested. */
     public void update() {
         double dt = Math.min(timer.seconds(), 0.05);
         timer.reset();
+        if (!hasTarget) return;
+
         double step = DEGREES_PER_SECOND * dt;
         angle += Range.clip(targetAngle - angle, -step, step);
-        servo.setPosition(positionFor(angle));
+        double position = POSITION_AT_0 + (angle / 120.0) * (POSITION_AT_120 - POSITION_AT_0);
+        servo.setPosition(Range.clip(position, 0.0, 1.0));
     }
 
-    private double positionFor(double degrees) {
-        double fraction = (degrees - MIN_DEGREES) / (MAX_DEGREES - MIN_DEGREES);
-        return Range.clip(POSITION_AT_NEG_260
-                + fraction * (POSITION_AT_NEG_90 - POSITION_AT_NEG_260), 0.0, 1.0);
-    }
-
-    /** Commanded angle, not a sensor reading. */
     public double getCommandedDegrees() {
         return angle;
     }
@@ -71,6 +65,6 @@ public class Arm {
     }
 
     public double getTargetServoAngle() {
-        return targetAngle + 90.0;
+        return targetAngle;
     }
 }
