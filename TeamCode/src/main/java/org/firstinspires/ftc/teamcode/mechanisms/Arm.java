@@ -12,9 +12,9 @@ public class Arm {
     private static final double DEGREES_PER_SECOND = 45.0;
 
     // Example servo positions: adjust these for your actual arm.
-    // The example moves toward a lower servo position for positive angles.
+    // The example moves toward a lower servo position for negative angles.
     private static final double POSITION_AT_0 = 0.65;
-    private static final double POSITION_AT_120 = 0.65 - 120.0 / 270.0;
+    private static final double POSITION_AT_NEG_130 = 0.65 - 130.0 / 270.0;
 
     private Servo servo;
     private final ElapsedTime timer = new ElapsedTime();
@@ -36,7 +36,7 @@ public class Arm {
     }
 
     public void setTargetDegrees(double degrees) {
-        targetAngle = Range.clip(degrees, 0.0, 120.0);
+        targetAngle = Range.clip(degrees, -130.0, 0.0);
         hasTarget = true;
     }
 
@@ -52,7 +52,7 @@ public class Arm {
 
         double step = DEGREES_PER_SECOND * dt;
         angle += Range.clip(targetAngle - angle, -step, step);
-        double position = POSITION_AT_0 + (angle / 120.0) * (POSITION_AT_120 - POSITION_AT_0);
+        double position = POSITION_AT_0 + (angle / -130.0) * (POSITION_AT_NEG_130 - POSITION_AT_0);
         servo.setPosition(Range.clip(position, 0.0, 1.0));
     }
 
